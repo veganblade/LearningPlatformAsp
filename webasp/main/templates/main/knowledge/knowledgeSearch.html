@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Поиск: {{ query }} - База знаний{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'main/css/knowledgeBaseStyle.css' %}">
+
+<div class="knowledge-container">
+    <!-- Результаты поиска -->
+    <div class="search-results-header">
+        <h1>🔍 Результаты поиска: "{{ query }}"</h1>
+        <p>Найдено: {{ results_count }} результатов</p>
+    </div>
+
+    <!-- Папки -->
+    {% if folders %}
+    <div class="section-header">
+        <h3>📁 Папки ({{ folders.count }})</h3>
+    </div>
+    <div class="folders-grid">
+        {% for folder in folders %}
+        <a href="{% url 'knowledge_folder' folder.id %}" class="folder-card"
+            style="border-left-color: {{ folder.color }};">
+            <div class="folder-icon">{{ folder.icon }}</div>
+            <div class="folder-info">
+                <h3>{{ folder.name }}</h3>
+                {% if folder.description %}
+                <p class="folder-description">{{ folder.description }}</p>
+                {% endif %}
+                <div class="folder-stats">
+                    <span>{{ folder.items_count }} элементов</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Файлы -->
+    {% if files %}
+    <div class="section-header">
+        <h3>📄 Файлы ({{ files.count }})</h3>
+    </div>
+    <div class="files-grid">
+        {% for file in files %}
+        <div class="file-card">
+            <div class="file-icon">{{ file.get_file_icon }}</div>
+            <div class="file-info">
+                <h4><a href="{% url 'knowledge_file' file.id %}">{{ file.title }}</a></h4>
+                <p class="file-description">{{ file.description|truncatechars:100 }}</p>
+                <div class="file-meta">
+                    <span>{{ file.get_file_size_display }}</span>
+                    <span>{{ file.file_type|upper }}</span>
+                    <span>👁 {{ file.views }}</span>
+                    <span>{{ file.created_at|date:"d.m.Y" }}</span>
+                </div>
+                {% if file.folder %}
+                <div class="file-folder">
+                    📁 <a href="{% url 'knowledge_folder' file.folder.id %}">{{ file.folder.name }}</a>
+                </div>
+                {% endif %}
+            </div>
+            <button class="favorite-btn" data-type="file" data-id="{{ file.id }}">⭐</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Нет результатов -->
+    {% if not folders and not files %}
+    <div class="no-results">
+        <div class="no-results-icon">🔍</div>
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте изменить поисковый запрос</p>
+        <a href="{% url 'knowledge_base' %}" class="back-button">← Вернуться в базу знаний</a>
+    </div>
+    {% endif %}
+</div>
+
+<script src="{% static 'main/js/knowledgeBaseScript.js' %}"></script>
+{% endblock %}

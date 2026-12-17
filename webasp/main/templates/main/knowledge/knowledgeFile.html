@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ file.title }} - База знаний - ASP Aqua Learning{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'main/css/knowledgeBaseStyle.css' %}">
+
+<div class="knowledge-container">
+    <!-- Хлебные крошки -->
+    <div class="breadcrumbs">
+        {% for crumb in breadcrumbs %}
+        {% if not forloop.last %}
+        <a href="{{ crumb.url }}" class="breadcrumb-link">{{ crumb.name }}</a>
+        <span class="breadcrumb-separator">/</span>
+        {% else %}
+        <span class="breadcrumb-current">{{ crumb.name }}</span>
+        {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Основная информация о файле -->
+    <div class="file-detail-header">
+        <div class="file-icon-large">{{ file.get_file_icon }}</div>
+        <div class="file-detail-info">
+            <h1>{{ file.title }}</h1>
+            <div class="file-meta-large">
+                <span>📁 {% if file.folder %}<a href="{% url 'knowledge_folder' file.folder.id %}">{{ file.folder.name
+                        }}</a>{% else %}Без папки{% endif %}</span>
+                <span>{{ file.get_file_size_display }}</span>
+                <span>{{ file.file_type|upper }}</span>
+                <span>👁 {{ file.views }} просмотров</span>
+                <span>📥 {{ file.downloads }} скачиваний</span>
+                {% if file.version %}
+                <span>Версия {{ file.version }}</span>
+                {% endif %}
+                <span>📅 {{ file.created_at|date:"d.m.Y" }}</span>
+            </div>
+
+            {% if file.tags %}
+            <div class="file-tags-large">
+                {% for tag in file.tags|split:"," %}
+                <span class="tag">{{ tag.strip }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="file-actions">
+            <button class="favorite-btn-large" data-type="file" data-id="{{ file.id }}">
+                {% if is_favorite %}★ Избранное{% else %}☆ В избранное{% endif %}
+            </button>
+            {% if can_download %}
+            <a href="{% url 'download_knowledge_file' file.id %}" class="download-btn">
+                ⬇ Скачать
+            </a>
+            {% endif %}
+            {% if can_edit %}
+            <button class="edit-btn" onclick="location.href='/admin/main/knowledgefile/{{ file.id }}/change/'">
+                ✏ Редактировать
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Описание -->
+    {% if file.description %}
+    <div class="file-description-section">
+        <h3>📝 Описание</h3>
+        <div class="description-content">{{ file.description|linebreaks }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Информация о статусе -->
+    <div class="file-status-info">
+        <div class="status-badge status-{{ file.status }}">
+            {% if file.status == 'published' %}
+            ✅ Опубликован
+            {% elif file.status == 'draft' %}
+            📝 Черновик
+            {% elif file.status == 'archived' %}
+            📦 В архиве
+            {% endif %}
+        </div>
+        {% if file.author %}
+        <div class="author-info">
+            <span>👤 Автор: {{ file.author.get_full_name_display }}</span>
+        </div>
+        {% endif %}
+        {% if not file.is_public %}
+        <div class="private-badge">
+            🔒 Приватный файл
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Превью файла -->
+    {% if file.cover_image %}
+    <div class="file-preview-section">
+        <h3>🖼 Превью</h3>
+        <div class="file-cover">
+            <img src="{{ file.cover_image.url }}" alt="Обложка {{ file.title }}">
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Похожие файлы -->
+    {% if similar_files %}
+    <div class="similar-files-section">
+        <h3>🔗 Похожие файлы</h3>
+        <div class="similar-files-grid">
+            {% for similar_file in similar_files %}
+            <div class="similar-file-card">
+                <div class="similar-file-icon">{{ similar_file.get_file_icon }}</div>
+                <div class="similar-file-info">
+                    <h4><a href="{% url 'knowledge_file' similar_file.id %}">{{ similar_file.title }}</a></h4>
+                    <div class="similar-file-meta">
+                        <span>{{ similar_file.get_file_size_display }}</span>
+                        <span>{{ similar_file.file_type|upper }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Статистика -->
+    <div class="file-statistics">
+        <h3>📊 Статистика</h3>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-number">{{ file.views }}</div>
+                <div class="stat-label">Просмотров</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ file.downloads }}</div>
+                <div class="stat-label">Скачиваний</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">{{ file.created_at|date:"d.m.Y" }}</div>
+                <div class="stat-label">Дата добавления</div>
+            </div>
+            {% if file.published_at %}
+            <div class="stat-item">
+                <div class="stat-number">{{ file.published_at|date:"d.m.Y" }}</div>
+                <div class="stat-label">Дата публикации</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'main/js/knowledgeBaseScript.js' %}"></script>
+{% endblock %}

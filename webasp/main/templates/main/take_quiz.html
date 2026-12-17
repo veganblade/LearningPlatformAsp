@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Тест: {{ lesson.title }}{% endblock %}
+{% block content %}
+<div class="layout quiz-take-page">
+    <h2>Тест к уроку «{{ lesson.title }}»</h2>
+    {% if quiz.description %}
+        <p class="quiz-description">{{ quiz.description }}</p>
+    {% endif %}
+    <form id="quizForm">
+        {% csrf_token %}
+        <div id="questionsContainer">
+            {% for q in questions %}
+                <div class="question-block" data-question-id="{{ q.id }}">
+                    <h4>{{ forloop.counter }}. {{ q.text }}</h4>
+                    {% if q.question_type == 'single' or q.question_type == 'multiple' %}
+                        {% for opt in q.options.all %}
+                            <label class="option-label">
+                                <input type="{{ q.question_type == 'multiple'|yesno:'checkbox,radio' }}" name="q_{{ q.id }}" value="{{ opt.id }}">
+                                {{ opt.text }}
+                            </label>
+                        {% endfor %}
+                    {% else %}
+                        <textarea name="q_{{ q.id }}" class="form-control" rows="2" placeholder="Введите ответ"></textarea>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        <button type="button" class="btn btn-primary" onclick="submitQuiz()">Отправить</button>
+    </form>
+    <div id="quizResult" style="display:none;"></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'main/js/takeQuizScript.js' %}"></script>
+{% endblock %}

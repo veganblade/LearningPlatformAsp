@@ -1,0 +1,400 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ course.title }} - Структура курса{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/courseDetailStyle.css' %}?v=40">
+<link rel="stylesheet" href="{% static 'main/css/quizManageStyle.css' %}?v=40">
+{% endblock %}
+
+{% block content %}
+<div class="layout course-detail-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <!-- Верх страницы -->
+            <div class="course-detail-head">
+                <div class="course-detail-head__top">
+                    <div class="course-detail-head__title-group">
+                        <h1 class="panel-title font-heading-lg">{{ course.title }}</h1>
+                        <div class="course-nav">
+                            <a href="{% url 'teacher_panel' %}" class="back-link">← Назад к панели</a>
+                            <span class="status-badge status-{{ course.status }}">{{ course.get_status_display }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <input type="hidden" id="courseId" value="{{ course.pk }}">
+
+            <div class="course-grid">
+                <div class="course-grid__main">
+
+                    <!-- Описание курса -->
+                    <section class="info-card app-panel course-summary-panel">
+                        <div class="section-head">
+                            <h2 class="box-title font-heading-md">Описание курса</h2>
+                        </div>
+                        <p class="course-description">{{ course.description }}</p>
+                        <div class="course-meta">
+                            <div class="course-meta__item app-subpanel">
+                                <span class="course-meta__label">Категория</span>
+                                <span class="course-meta__value">{{ course.category }}</span>
+                            </div>
+                            <div class="course-meta__item app-subpanel">
+                                <span class="course-meta__label">Уровень</span>
+                                <span class="course-meta__value">{{ course.get_level_display }}</span>
+                            </div>
+                            <div class="course-meta__item app-subpanel">
+                                <span class="course-meta__label">Создан</span>
+                                <span class="course-meta__value">{{ course.created_at|date:"d.m.Y" }}</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Уроки курса -->
+                    <section class="lessons-section app-panel">
+                        <div class="lessons-header-top">
+                            <h2 class="box-title font-heading-md">Уроки курса</h2>
+                            <button type="button" class="btn btn-success" id="addLessonBtn">
+                                + Добавить урок
+                            </button>
+                        </div>
+
+                        <div class="lessons-list" id="lessonsList">
+                            {% for lesson in lessons %}
+                            <div class="lesson-card{% if lesson.description %} has-description{% endif %}" 
+                                data-lesson-id="{{ lesson.id }}">
+                                <div class="lesson-header">
+                                    <button type="button" class="lesson-collapse-btn" onclick="toggleLessonResources({{ lesson.id }})">
+                                        <span class="lesson-arrow-icon" id="lesson-arrow-{{ lesson.id }}"></span>
+                                    </button>
+
+                                    <span class="lesson-icon">
+                                        {% if lesson.lesson_type == 'video' %}🎬
+                                        {% elif lesson.lesson_type == 'article' %}📝
+                                        {% elif lesson.lesson_type == 'quiz' %}📋
+                                        {% elif lesson.lesson_type == 'assignment' %}📄
+                                        {% else %}📎{% endif %}
+                                    </span>
+
+                                    <h3 class="lesson-title" id="lesson-title-{{ lesson.id }}">{{ lesson.title }}</h3>
+
+                                    <div class="lesson-title-edit-group" style="display:none;">
+                                        <label class="form-label">Название урока</label>
+                                        <input type="text" class="lesson-title-input" value="{{ lesson.title }}" maxlength="150">
+                                        <div class="title-feedback">
+                                            <div class="warning-message" style="display:none;"></div>
+                                            <div class="char-counter">0/150</div>
+                                        </div>
+                                    </div>
+
+                                    <span class="lesson-type-tag {{ lesson.lesson_type }}" id="lesson-type-{{ lesson.id }}">
+                                        {{ lesson.get_lesson_type_display|default:lesson.lesson_type }}
+                                    </span>
+
+                                    <div class="lesson-type-edit-group" style="display:none;">
+                                        <label class="form-label">Тип урока</label>
+                                        <select class="lesson-type-select">
+                                            <option value="video" {% if lesson.lesson_type == 'video' %}selected{% endif %}>🎬 Видеоурок</option>
+                                            <option value="article" {% if lesson.lesson_type == 'article' %}selected{% endif %}>📝 Статья</option>
+                                            <option value="quiz" {% if lesson.lesson_type == 'quiz' %}selected{% endif %}>📋 Тест</option>
+                                            <option value="assignment" {% if lesson.lesson_type == 'assignment' %}selected{% endif %}>📄 Задание</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Блок кнопок в обычном режиме: кнопка Тест удалена -->
+                                    <div class="lesson-actions">
+                                        <button class="btn-icon btn-sm" onclick="editLesson({{ lesson.id }})">✏️</button>
+                                        <button class="btn-icon btn-sm" onclick="deleteLesson({{ lesson.id }})">🗑️</button>
+                                    </div>
+
+                                    <!-- Блок кнопок в режиме редактирования (материалы и тест доступны через выпадающую панель) -->
+                                    <div class="lesson-edit-actions" style="display:none;">
+                                        <button class="btn-icon btn-sm save-inline-btn">✔️</button>
+                                        <button class="btn-icon btn-sm cancel-inline-btn">✖️</button>
+                                        <span class="materials-btn-wrapper" data-lesson-id="{{ lesson.id }}">
+                                            <button class="btn-icon btn-sm materials-inline-btn" title="Материалы">📎</button>
+                                            <div class="materials-dropdown">
+                                                <div class="materials-dropdown-item" data-type="image">🖼️ Изображение</div>
+                                                <div class="materials-dropdown-item" data-type="video">🎬 Видео</div>
+                                                <div class="materials-dropdown-item" data-type="file">📁 Документ</div>
+                                                <div class="materials-dropdown-item" data-type="quiz">📋 Тест</div>
+                                            </div>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="lesson-resources-wrapper" id="lesson-resources-{{ lesson.id }}" style="display:none;">
+                                    {% if lesson.description %}
+                                    <div class="lesson-description-container">
+                                        <div class="lesson-description-text" id="lesson-desc-{{ lesson.id }}">{{ lesson.description|linebreaks }}</div>
+                                        <div class="lesson-description-edit-group" style="display:none;">
+                                            <label class="form-label">Описание урока</label>
+                                            <textarea class="lesson-description-input">{{ lesson.description }}</textarea>
+                                            <div class="desc-feedback">
+                                                <div class="warning-message" style="display:none;"></div>
+                                                <div class="char-counter">0/1000</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <div class="lesson-description-container" style="display:none;">
+                                        <div class="lesson-description-edit-group" style="display:none;">
+                                            <label class="form-label">Описание урока</label>
+                                            <textarea class="lesson-description-input" maxlength="1000"></textarea>
+                                            <div class="desc-feedback">
+                                                <div class="warning-message" style="display:none;"></div>
+                                                <div class="char-counter">0/1000</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                    <div class="resources-list" id="resources-list-{{ lesson.id }}">
+                                        <div class="empty-resources">📎 Нет материалов</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="empty-lessons" id="emptyLessonsMsg">
+                                <p>📚 Уроки пока не добавлены</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Правая колонка -->
+                <aside class="course-grid__sidebar">
+                    <section class="sidebar-card app-panel">
+                        <div class="section-head">
+                            <h3 class="box-title font-heading-md">Действия с курсом</h3>
+                        </div>
+                        <div class="course-actions-list">
+                            <a href="{% url 'course_edit' course.pk %}" class="btn btn-secondary btn-block">
+                                ✏️ Редактировать курс
+                            </a>
+                            <a href="#" class="btn btn-success btn-block">
+                                👨‍🎓 Управление студентами
+                            </a>
+                            <a href="#" class="btn btn-danger btn-block" id="deleteCourseBtn"
+                                data-delete-url="{% url 'course_delete' course.pk %}">
+                                🗑️ Удалить курс
+                            </a>
+                        </div>
+                    </section>
+                    <section class="sidebar-card app-panel">
+                        <div class="section-head">
+                            <h3 class="box-title font-heading-md">Статистика</h3>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-item app-subpanel">
+                                <div class="stat-value">{{ lessons.count }}</div>
+                                <div class="stat-label">Уроков</div>
+                            </div>
+                            <div class="stat-item app-subpanel">
+                                <div class="stat-value" id="totalLessonsCount">{{ total_materials }}</div>
+                                <div class="stat-label">Материалов</div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="sidebar-card app-panel">
+                        <div class="section-head">
+                            <h3 class="box-title font-heading-md">Информация</h3>
+                        </div>
+                        <div class="info-list">
+                            <div class="info-row">
+                                <div class="info-label">Преподаватель</div>
+                                <div class="info-value">{{ course.teacher.get_full_name_display }}</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Последнее обновление</div>
+                                <div class="info-value" id="lastUpdated">{{ course.updated_at|date:"d.m.Y H:i" }}</div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-label">Теги</div>
+                                <div class="tags-container" id="tagsContainer" data-tags="{{ course.tags|escapejs }}"></div>
+                            </div>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления урока -->
+<div class="modal" id="deleteLessonModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Удаление урока</h3>
+            <button type="button" class="modal-close" onclick="closeDeleteLessonModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <p>Вы уверены, что хотите удалить урок <strong id="deleteLessonTitle"></strong>?</p>
+            <div class="trash-animation-container">
+                <div class="paper" id="paperToDelete">📄</div>
+                <div class="trash-bin">🗑️</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteLessonModal()">Отмена</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDeleteLesson()">Удалить</button>
+        </div>
+    </div>
+</div>
+
+<!-- ========== МОДАЛЬНОЕ ОКНО ДОБАВЛЕНИЯ МАТЕРИАЛА (УПРОЩЁННОЕ) ========== -->
+<div class="modal" id="lessonMaterialModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="materialModalTitle" class="modal-title font-heading-md">Добавить материал</h3>
+            <button type="button" class="modal-close" onclick="closeMaterialModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <!-- Drag & Drop зона -->
+            <div class="material-drop-zone" id="materialDropZone">
+                <div class="drop-zone-content">
+                    <span class="drop-zone-icon">📁</span>
+                    <p>Перетащите файл сюда или <span class="browse-link" id="browseFileLink">выберите на компьютере</span></p>
+                    <p class="drop-zone-hint" id="dropZoneHint">Поддерживаются изображения, видео, документы</p>
+                </div>
+                <input type="file" id="materialFileInput" class="file-input-hidden" accept="" hidden>
+            </div>
+
+            <!-- Прогресс-бар загрузки -->
+            <div id="uploadProgressContainer" style="display:none; margin-top:12px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span style="font-size:0.8rem; color:var(--text-muted);">Загрузка файла...</span>
+                    <span id="uploadProgressText" style="font-size:0.8rem; color:var(--accent);">0%</span>
+                </div>
+                <div style="width:100%; height:6px; background:rgba(var(--black-rgb),0.2); border-radius:3px; overflow:hidden;">
+                    <div id="uploadProgressBar" style="width:0%; height:100%; background:var(--gradient-brand); border-radius:3px; transition: width 0.2s ease;"></div>
+                </div>
+            </div>
+
+            <!-- Список материалов урока -->
+            <div class="resources-header" style="margin-top:16px;">
+                <label class="form-label">Материалы урока (до 10)</label>
+            </div>
+            <div class="resources-list" id="resourcesList">
+                <div class="empty-resources">Загрузка...</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeMaterialModal()">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<!-- Шаблон для нового урока -->
+<template id="lessonTemplate">
+    <div class="lesson-card lesson-template" data-lesson-id="">
+        <div class="lesson-header">
+            <button type="button" class="lesson-collapse-btn">
+                <span class="lesson-arrow-icon rotated"></span>
+            </button>
+            <span class="lesson-icon">🎬</span>
+            <h3 class="lesson-title" style="display:none;"></h3>
+            <div class="lesson-title-edit-group" style="display:flex;">
+                <label class="form-label">Название урока</label>
+                <input type="text" class="lesson-title-input" placeholder="Введите название" maxlength="150">
+                <div class="title-feedback">
+                    <div class="warning-message" style="display:none;"></div>
+                    <div class="char-counter">0/150</div>
+                </div>
+            </div>
+            <span class="lesson-type-tag video" style="display:none;">Видеоурок</span>
+            <div class="lesson-type-edit-group" style="display:flex;">
+                <label class="form-label">Тип урока</label>
+                <select class="lesson-type-select">
+                    <option value="video">🎬 Видеоурок</option>
+                    <option value="article">📝 Статья</option>
+                    <option value="quiz">📋 Тест</option>
+                    <option value="assignment">📄 Задание</option>
+                </select>
+            </div>
+            <div class="lesson-actions" style="display:none;">
+                <button class="btn-icon btn-sm">✏️</button>
+                <button class="btn-icon btn-sm">🗑️</button>
+            </div>
+            <div class="lesson-edit-actions" style="display:flex;">
+                <button class="btn-icon btn-sm save-inline-btn">✔️</button>
+                <button class="btn-icon btn-sm cancel-inline-btn">✖️</button>
+                <span class="materials-btn-wrapper" data-lesson-id="">
+                    <button class="btn-icon btn-sm materials-inline-btn" title="Материалы" data-lesson-id="" style="display:none;">📎</button>
+                    <div class="materials-dropdown">
+                        <div class="materials-dropdown-item" data-type="image">🖼️ Изображение</div>
+                        <div class="materials-dropdown-item" data-type="video">🎬 Видео</div>
+                        <div class="materials-dropdown-item" data-type="file">📁 Документ</div>
+                        <div class="materials-dropdown-item" data-type="quiz">📋 Тест</div>
+                    </div>
+                </span>
+            </div>
+        </div>
+        <div class="lesson-resources-wrapper" style="display:block;">
+            <div class="lesson-description-container" style="display:block;">
+                <div class="lesson-description-edit-group" style="display:flex;">
+                    <label class="form-label">Описание урока</label>
+                    <textarea class="lesson-description-input" placeholder="Введите описание"></textarea>
+                    <div class="desc-feedback">
+                        <div class="warning-message" style="display:none;"></div>
+                        <div class="char-counter">0/1000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Подтверждение несохранённых изменений -->
+<div id="unsavedConfirmModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Несохранённые изменения</h3>
+        </div>
+        <div class="modal-body">
+            <p>У вас есть несохранённый урок. Что вы хотите сделать?</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-success" id="confirmSaveBtn">✔️ Сохранить</button>
+            <button class="btn btn-danger" id="confirmDiscardBtn">✖️ Отказаться</button>
+            <button class="btn btn-secondary" id="confirmCancelBtn">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления материала -->
+<div class="modal" id="deleteResourceModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Удаление материала</h3>
+            <button type="button" class="modal-close" onclick="closeDeleteResourceModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <p>Материал будет удалён без возможности восстановления.</p>
+            <p>Продолжить?</p>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteResourceModal()">Отмена</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteResourceBtn">Удалить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно управления тестом -->
+<div class="modal" id="quizManageModal">
+    <div class="modal-content" id="quizManageContent">
+        <!-- Контент загружается динамически -->
+    </div>
+</div>
+
+<script src="{% static 'main/js/quizManageScript.js' %}?v=1"></script>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/courseDetailScript.js' %}?v=40"></script>
+{% endblock %}

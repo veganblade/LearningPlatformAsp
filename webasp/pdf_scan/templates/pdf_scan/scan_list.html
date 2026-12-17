@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}PDF SCAN{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'pdf_scan/css/pdfScanStyle.css' %}?v=share4">
+{% endblock %}
+
+{% block content %}
+<div class="layout pdf-scan-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            {% block scan_content %}
+            {# Шапка страницы #}
+            <div class="page-head page-head--subnav">
+                <h1 class="panel-title font-heading-md">PDF SCAN</h1>
+                <nav class="pdf-scan-subnav" aria-label="Раздел PDF SCAN">
+                    <a href="{% url 'pdf_scan:scan_list' %}" class="pdf-scan-subnav__item is-active">Очередь PDF</a>
+                    <a href="{% url 'pdf_scan:tag_check' %}" class="pdf-scan-subnav__item">Проверка тегов</a>
+                    {% if can_tag_check_private %}
+                    <a href="{% url 'pdf_scan:tag_check_private' %}" class="pdf-scan-subnav__item">Проверка тегов (private)</a>
+                    {% endif %}
+                </nav>
+            </div>
+
+            {# Форма загрузки #}
+            <div class="app-panel form-panel" id="upload">
+                <h2 class="section-title">Новое задание</h2>
+                <form method="post" enctype="multipart/form-data" class="standard-form" id="pdf-upload-form"
+                      data-scan-profile="{{ scan_prefs.profile }}"
+                      data-scan-mode="{{ scan_prefs.processing_mode }}"
+                      data-scan-output="{{ scan_prefs.output_mode }}"
+                      data-scan-source="{{ scan_prefs.source_mode }}"
+                      data-prefs-url="{% url 'pdf_scan:api_scan_prefs' %}">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="form-message--error">
+                        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-field">
+                        <span class="form-label">PDF-файлы</span>
+                        <div class="radio-group radio-group--pills" id="source-mode">
+                            <label>
+                                <input type="radio" name="source_mode" value="upload"
+                                    {% if scan_prefs.source_mode != 'share' %}checked{% endif %}>
+                                С компьютера
+                            </label>
+                            <label>
+                                <input type="radio" name="source_mode" value="share"
+                                    {% if scan_prefs.source_mode == 'share' %}checked{% endif %}>
+                                С сетевой папки
+                            </label>
+                        </div>
+                        <div class="source-panel" id="source-upload" {% if scan_prefs.source_mode == 'share' %}hidden{% endif %}>
+                            <label class="file-drop" id="pdf-drop">
+                                <input type="file" name="pdf_files" id="pdf_files" accept="application/pdf,.pdf" multiple>
+                                <span class="file-drop__btn">Выбрать PDF</span>
+                                <span class="file-drop__hint" id="pdf-files-label">Файлы не выбраны. Можно перетащить сюда.</span>
+                            </label>
+                            <span class="form-help">Несколько файлов можно. Лимит — 50 МБ на штуку.</span>
+                        </div>
+                        <div class="source-panel" id="source-share" {% if scan_prefs.source_mode != 'share' %}hidden{% endif %}>
+                            {{ form.pdf_paths }}
+                            <span class="form-help">Один полный путь на строку.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <span class="form-label">{{ form.profile.label }}</span>
+                        <div class="radio-group radio-group--pills">
+                            {% for radio in form.profile %}
+                            <label>{{ radio.tag }} {{ radio.choice_label }}</label>
+                            {% endfor %}
+                        </div>
+                        {{ form.profile.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <span class="form-label">{{ form.processing_mode.label }}</span>
+                        <div class="radio-group">
+                            {% for radio in form.processing_mode %}
+                            <label>{{ radio.tag }} {{ radio.choice_label }}</label>
+                            {% endfor %}
+                        </div>
+                        {{ form.processing_mode.errors }}
+                    </div>
+
+                    <div class="form-field">
+                        <span class="form-label">{{ form.output_mode.label }}</span>
+                        <div class="radio-group">
+                            {% for radio in form.output_mode %}
+                            <label>{{ radio.tag }} {{ radio.choice_label }}</label>
+                            {% endfor %}
+                        </div>
+                        {{ form.output_mode.errors }}
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="action-btn action-btn--primary">В очередь</button>
+                    </div>
+                </form>
+            </div>
+
+            {# Таблица заданий #}
+            <div class="app-panel" style="margin-top: 24px;">
+                {% if jobs %}
+                <form method="post" id="job-table" data-url="{% url 'pdf_scan:api_my_jobs' %}">
+                    {% csrf_token %}
+                    <div class="jobs-head">
+                        <h2 class="section-title">Мои задания</h2>
+                        <div class="page-actions">
+                            <button type="submit" name="do" value="zip" class="action-btn action-btn--primary">Скачать ZIP отмеченных</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-check">
+                                        <label class="check-all">
+                                            <input type="checkbox" id="select-all-jobs" aria-label="Выделить все">
+                                        </label>
+                                    </th>
+                                    <th>#</th>
+                                    <th>Файл</th>
+                                    <th>Профиль</th>
+                                    <th>Режим</th>
+                                    <th>Результат</th>
+                                    <th>Статус</th>
+                                    <th>Файлы</th>
+                                    <th>Создано</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for job in jobs %}
+                                <tr>
+                                    <td class="col-check"><input type="checkbox" name="pk" value="{{ job.pk }}"></td>
+                                    <td><a href="{% url 'pdf_scan:scan_detail' job.pk %}">{{ job.pk }}</a></td>
+                                    <td>{{ job.original_filename }}</td>
+                                    <td>{{ job.get_profile_display }}</td>
+                                    <td>{{ job.get_processing_mode_display }}</td>
+                                    <td>{{ job.get_output_mode_display }}</td>
+                                    <td class="job-status">
+                                        <div class="job-status-row">
+                                            <span class="status-chip badge-{{ job.status }}" id="st-{{ job.pk }}" {% if job.status == 'running' %}style="--pct: {{ job.progress }}"{% endif %}>{% if job.status == 'running' %}{{ job.progress }}%{% else %}{{ job.get_status_display }}{% endif %}</span>
+                                            <button type="submit" name="retry" value="{{ job.pk }}" class="btn-icon btn-icon--sm" id="rq-{{ job.pk }}" title="Повторить" aria-label="Повторить" {% if job.status != 'failed' and job.status != 'cancelled' %}hidden{% endif %}>↺</button>
+                                        </div>
+                                    </td>
+                                    <td class="job-dl">
+                                        <a id="dl-xlsx-{{ job.pk }}" href="{% url 'pdf_scan:scan_download' job.pk 'excel' %}" {% if not job.excel_file %}hidden{% endif %}>Excel</a>
+                                        <a id="dl-pdf-{{ job.pk }}" href="{% url 'pdf_scan:scan_download' job.pk 'pdf' %}" {% if not job.result_pdf %}hidden{% endif %}>PDF</a>
+                                        {% if job.output_mode == 'both' %}
+                                        <a id="dl-zip-{{ job.pk }}" href="{% url 'pdf_scan:scan_download' job.pk 'zip' %}" {% if not job.excel_file or not job.result_pdf %}hidden{% endif %}>ZIP</a>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ job.created_at|date:"d.m.Y H:i" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="form-actions job-table-actions">
+                        <button type="submit" name="do" value="drop" class="action-btn action-btn--danger">Удалить</button>
+                    </div>
+                </form>
+                {% else %}
+                <h2 class="section-title">Мои задания</h2>
+                <div class="empty-state">
+                    <p>Пока ничего нет — загрузите PDF выше.</p>
+                </div>
+                {% endif %}
+            </div>
+            {% endblock %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'pdf_scan/js/filePick.js' %}?v=prefs4"></script>
+<script src="{% static 'pdf_scan/js/jobList.js' %}"></script>
+{% endblock %}

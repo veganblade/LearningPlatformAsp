@@ -1,0 +1,667 @@
+/* СТРАНИЦА АВТОРИЗАЦИИ - ШИРЕ И С ИКОНКАМИ СБОКУ */
+.login-page {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 500px; /* Увеличили с 440px до 500px */
+    padding: 20px;
+}
+
+.login-card {
+    background: white;
+    border-radius: 20px;
+    padding: 60px 50px; /* Увеличили отступы */
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* ЛОГОТИП */
+.login-logo {
+    margin-bottom: 40px; /* Увеличили отступ */
+    display: flex;
+    justify-content: center;
+}
+
+.login-logo .logo-img {
+    height: 70px; /* Увеличили логотип */
+    width: auto;
+    transition: transform 0.3s ease;
+}
+
+.login-logo:hover .logo-img {
+    transform: scale(1.05);
+}
+
+/* ЗАГОЛОВОК */
+.login-title {
+    font-size: 2.4rem; /* Увеличили шрифт */
+    font-weight: 800;
+    color: #333;
+    margin-bottom: 40px; /* Увеличили отступ */
+    line-height: 1.2;
+}
+
+/* ФОРМА */
+.login-form {
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 40px; /* Увеличили отступ между полями */
+    position: relative;
+}
+
+/* КОНТЕЙНЕР ДЛЯ ПОЛЯ ВВОДА С ИКОНКОЙ СБОКУ */
+.input-with-icon {
+    position: relative;
+    padding-top: 18px;
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 2px solid #dee2e6;
+    transition: border-color 0.3s ease;
+}
+
+/* ИКОНКИ - СЕРЫЕ, РЯДОМ С ПОЛЕМ */
+.input-icon {
+    font-size: 1.4rem; /* Увеличили иконки */
+    color: #adb5bd; /* Серый цвет */
+    transition: all 0.3s ease;
+    margin-right: 15px;
+    padding-bottom: 10px;
+    flex-shrink: 0;
+    width: 30px;
+    text-align: center;
+}
+
+/* СТИЛЬ ПОЛЯ ВВОДА - БЕЗ РАМКИ, ТОЛЬКО ЛИНИЯ СНИЗУ */
+.form-input {
+    width: 100%;
+    padding: 18px 0 10px;
+    font-size: 1.1rem; /* Увеличили шрифт */
+    font-weight: 500;
+    color: #333;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    transition: all 0.3s ease;
+    outline: none;
+    flex: 1;
+}
+
+.form-input::placeholder {
+    color: #adb5bd;
+    opacity: 0;
+}
+
+/* ЛЕЙБЛЫ ДЛЯ ПОЛЕЙ ВВОДА */
+.form-label {
+    position: absolute;
+    top: 18px;
+    left: 45px; /* Отступ учитывает иконку */
+    font-size: 1.1rem; /* Увеличили шрифт */
+    font-weight: 500;
+    color: #adb5bd; /* Серый цвет */
+    pointer-events: none;
+    transition: all 0.3s ease;
+    transform-origin: left top;
+    z-index: 1;
+}
+
+/* ФОКУС НА ПОЛЕ ВВОДА */
+.input-with-icon.focused {
+    border-bottom-color: #333; /* Черная линия при фокусе */
+}
+
+/* КОГДА ПОЛЕ В ФОКУСЕ ИЛИ ЗАПОЛНЕНО - ПОДНИМАЕМ ЛЕЙБЛ */
+.form-input:focus ~ .form-label,
+.form-input.has-value ~ .form-label {
+    top: 0;
+    font-size: 0.9rem;
+    color: #333; /* Черный цвет */
+    transform: translateY(0);
+}
+
+/* КОГДА ПОЛЕ В ФОКУСЕ - МЕНЯЕМ ЦВЕТ ИКОНКИ */
+.input-with-icon.focused .input-icon {
+    color: #333; /* Черный цвет */
+}
+
+/* КОГДА ПОЛЕ ЗАПОЛНЕНО - МЕНЯЕМ ЦВЕТ ИКОНКИ */
+.form-input.has-value ~ .input-icon {
+    color: #333; /* Черный цвет */
+}
+
+/* КНОПКА ПОКАЗА ПАРОЛЯ */
+.password-toggle {
+    background: none;
+    border: none;
+    color: #adb5bd; /* Серый цвет */
+    font-size: 1.4rem; /* Увеличили иконку */
+    cursor: pointer;
+    padding: 0;
+    padding-bottom: 10px;
+    transition: color 0.3s ease;
+    flex-shrink: 0;
+    margin-left: 10px;
+    width: 30px;
+    text-align: center;
+}
+
+.password-toggle:hover {
+    color: #333; /* Черный цвет при наведении */
+}
+
+/* КОГДА ПОЛЕ ПАРОЛЯ В ФОКУСЕ - МЕНЯЕМ ЦВЕТ ИКОНКИ */
+.input-with-icon.focused .password-toggle {
+    color: #333; /* Черный цвет */
+}
+
+/* ОПЦИИ ВХОДА */
+.login-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px; /* Увеличили отступ */
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.checkbox {
+    width: 20px; /* Увеличили чекбокс */
+    height: 20px;
+    cursor: pointer;
+    accent-color: #007bff;
+}
+
+.checkbox-label {
+    font-size: 1rem; /* Увеличили шрифт */
+    color: #555;
+    cursor: pointer;
+    user-select: none;
+}
+
+.forgot-password {
+    font-size: 1rem; /* Увеличили шрифт */
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.forgot-password:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+/* КНОПКА ВХОДА */
+.login-button {
+    width: 100%;
+    padding: 18px; /* Увеличили кнопку */
+    background: linear-gradient(135deg, #007bff, #0056b3);
+    color: white;
+    font-size: 1.2rem; /* Увеличили шрифт */
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    margin-bottom: 30px; /* Увеличили отступ */
+    box-shadow: 0 8px 25px rgba(0, 123, 255, 0.3);
+}
+
+.login-button:hover {
+    background: linear-gradient(135deg, #0056b3, #004494);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(0, 123, 255, 0.4);
+}
+
+.login-button:active {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 123, 255, 0.3);
+}
+
+/* ССЫЛКА НА РЕГИСТРАЦИЮ */
+.register-link {
+    font-size: 1rem; /* Увеличили шрифт */
+    color: #666;
+    margin-top: 25px;
+}
+
+.register {
+    color: #007bff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    margin-left: 5px;
+}
+
+.register:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+/* СООБЩЕНИЕ ОБ ОШИБКЕ */
+.error-message {
+    background: #fff5f5;
+    color: #dc3545;
+    padding: 18px 22px; /* Увеличили отступы */
+    border-radius: 10px;
+    border: 1px solid #f8d7da;
+    font-size: 1rem; /* Увеличили шрифт */
+    font-weight: 500;
+    margin-top: 25px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ДОПОЛНИТЕЛЬНЫЕ СТИЛИ ДЛЯ АНИМАЦИЙ */
+
+/* АНИМАЦИЯ ОШИБКИ */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.shake {
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* СТИЛЬ ДЛЯ ПОЛЯ С ОШИБКОЙ */
+.input-with-icon.error {
+    border-bottom-color: #dc3545;
+}
+
+.input-with-icon.error .input-icon {
+    color: #dc3545;
+}
+
+.input-with-icon.error .form-label {
+    color: #dc3545;
+}
+
+.input-with-icon.error .password-toggle {
+    color: #dc3545;
+}
+
+/* ПЛАВНАЯ АНИМАЦИЯ ДЛЯ КНОПКИ */
+.login-button {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                background 0.5s ease,
+                opacity 0.3s ease;
+}
+
+/* АДАПТИВНОСТЬ */
+@media (max-width: 768px) {
+    .login-container {
+        max-width: 90%;
+        padding: 15px;
+    }
+    
+    .login-card {
+        padding: 50px 30px;
+        border-radius: 16px;
+    }
+    
+    .login-title {
+        font-size: 2rem;
+        margin-bottom: 35px;
+    }
+    
+    .login-logo .logo-img {
+        height: 60px;
+    }
+}
+
+@media (max-width: 576px) {
+    .login-container {
+        max-width: 95%;
+        padding: 10px;
+    }
+    
+    .login-card {
+        padding: 40px 25px;
+    }
+    
+    .login-title {
+        font-size: 1.8rem;
+        margin-bottom: 30px;
+    }
+    
+    .login-logo .logo-img {
+        height: 50px;
+    }
+    
+    .login-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .forgot-password {
+        align-self: flex-start;
+    }
+    
+    .form-input {
+        padding: 16px 0 8px;
+        font-size: 1rem;
+    }
+    
+    .form-label {
+        font-size: 1rem;
+        left: 40px;
+    }
+    
+    .input-icon {
+        font-size: 1.2rem;
+        margin-right: 12px;
+        width: 25px;
+    }
+    
+    .password-toggle {
+        font-size: 1.2rem;
+        width: 25px;
+    }
+}
+
+/* Для очень маленьких экранов */
+@media (max-width: 380px) {
+    .login-card {
+        padding: 35px 20px;
+    }
+    
+    .login-title {
+        font-size: 1.6rem;
+    }
+    
+    .login-logo .logo-img {
+        height: 45px;
+    }
+    
+    .form-label {
+        left: 35px;
+    }
+}
+/* УЛУЧШЕННЫЕ АНИМАЦИИ */
+
+/* Анимация при изменении иконки пароля */
+.password-toggle {
+    transition: all 0.3s ease, transform 0.2s ease;
+}
+
+.password-toggle:active {
+    transform: scale(0.9);
+}
+
+/* Анимация при наведении на иконки */
+.input-icon {
+    transition: color 0.3s ease, transform 0.2s ease;
+}
+
+.input-icon:hover {
+    transform: scale(1.1);
+}
+
+/* Плавная анимация для лейблов */
+.form-label {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Анимация для линии под полем ввода */
+.input-with-icon {
+    transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Анимация при фокусе с клавиатуры */
+.input-with-icon.focused:focus-within {
+    border-bottom-color: #333;
+}
+
+/* Улучшенная анимация ошибки */
+@keyframes pulseError {
+    0% { border-bottom-color: #dc3545; }
+    50% { border-bottom-color: #ff6b6b; }
+    100% { border-bottom-color: #dc3545; }
+}
+
+.input-with-icon.error {
+    animation: pulseError 1s ease-in-out;
+}
+
+/* Анимация для успешного входа */
+@keyframes successPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+.login-button:disabled {
+    animation: successPulse 2s infinite;
+}
+
+/* Анимация появления */
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.login-card {
+    animation: slideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ВИДЕО ФОН */
+.video-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+}
+
+.bg-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translateX(-50%) translateY(-50%);
+    object-fit: cover;
+    
+    /* Плавный переход для склейки */
+    transition: opacity 1.5s ease;
+}
+
+/* Наложение для затемнения видео */
+.video-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4); /* Полупрозрачный черный */
+    z-index: 1;
+}
+
+/* Плавные переходы в начале и конце видео */
+.video-fade-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 15%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.video-fade-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 15%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 100%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Обновляем фон страницы */
+.login-page {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #000; /* Черный фон на случай если видео не загрузится */
+}
+
+/* Кнопка управления видео */
+.video-control {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 10;
+    backdrop-filter: blur(5px);
+}
+
+.video-control:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.video-control.muted {
+    background: rgba(255, 255, 255, 0.1);
+    opacity: 0.7;
+}
+
+/* Затемняем форму для лучшей читаемости на видео */
+.login-card {
+    background: rgba(255, 255, 255, 0.95); /* Полупрозрачный белый */
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 60px 50px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Улучшаем читаемость текста */
+.login-title {
+    color: #222; /* Более темный цвет для лучшего контраста */
+}
+
+.form-label,
+.form-input,
+.checkbox-label,
+.forgot-password,
+.register-link {
+    color: #444; /* Немного темнее для лучшей читаемости */
+}
+
+/* Улучшаем контраст линий */
+.input-with-icon {
+    border-bottom-color: rgba(0, 0, 0, 0.2);
+}
+
+.input-with-icon.focused {
+    border-bottom-color: #222;
+}
+
+/* Анимация плавного появления видео */
+@keyframes videoFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.bg-video {
+    animation: videoFadeIn 2s ease forwards;
+}
+
+/* Адаптивность для видео */
+@media (max-width: 768px) {
+    .bg-video {
+        display: none; /* На мобильных можно отключить видео для производительности */
+    }
+    
+    .video-background {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Градиент вместо видео */
+    }
+    
+    .video-fade-top,
+    .video-fade-bottom {
+        display: none;
+    }
+    
+    .video-control {
+        display: none; /* Скрываем кнопку на мобильных */
+    }
+}
+
+/* Для мобильных устройств показываем статичный фон */
+@media (max-width: 768px) {
+    .login-page {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .video-background {
+        display: none;
+    }
+}

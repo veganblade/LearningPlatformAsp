@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}PDF SCAN — проверка тегов (private){% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'pdf_scan/css/pdfScanStyle.css' %}?v=share7">
+{% endblock %}
+
+{% block content %}
+<div class="layout pdf-scan-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="page-head page-head--subnav">
+                <h1 class="panel-title font-heading-md">PDF SCAN</h1>
+                <nav class="pdf-scan-subnav" aria-label="Раздел PDF SCAN">
+                    <a href="{% url 'pdf_scan:scan_list' %}" class="pdf-scan-subnav__item">Очередь PDF</a>
+                    <a href="{% url 'pdf_scan:tag_check' %}" class="pdf-scan-subnav__item">Проверка тегов</a>
+                    {% if can_tag_check_private %}
+                    <a href="{% url 'pdf_scan:tag_check_private' %}" class="pdf-scan-subnav__item is-active">Проверка тегов (private)</a>
+                    {% endif %}
+                </nav>
+            </div>
+
+            <div class="app-panel form-panel tag-check-panel-wrap">
+                <form method="post" class="standard-form" id="tag-check-private-form">
+                    {% csrf_token %}
+                    {% if token %}<input type="hidden" name="token" value="{{ token }}">{% endif %}
+                    {% if result.error %}
+                    <div class="form-message--error">{{ result.error }}</div>
+                    {% endif %}
+
+                    <p class="tag-check-lead">Профиль: <strong>{{ profile_label }}</strong></p>
+
+                    <p class="form-help">reporttagsAE:</p>
+                    <p class="tag-mono tag-check-source-path">{{ private_csv_path }}</p>
+                    <p class="form-help">reporttags3D:</p>
+                    <p class="tag-mono tag-check-source-path">{{ private_3d_csv_path }}</p>
+                    <p class="form-help">Выгрузка Excel — в папку на сетевом диске, имя <span class="tag-mono">commentsASP_ГГГГ-ММ-ДД.xlsx</span> (дата проверки):</p>
+                    <p class="tag-mono tag-check-source-path">{{ private_export_dir }}</p>
+
+                    <div class="form-actions tag-check-file-actions">
+                        <button type="submit" name="do" value="run" class="action-btn action-btn--primary">Проверить</button>
+                    </div>
+                </form>
+            </div>
+
+            {% if result.rows %}
+            <div class="app-panel tag-check-results">
+                <div class="jobs-head">
+                    <h2 class="section-title">Результат</h2>
+                    <div class="page-actions">
+                        <a class="action-btn action-btn--secondary" href="{% url 'pdf_scan:tag_check_private_excel' token %}">Скачать Excel</a>
+                        <form method="post" action="" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="token" value="{{ token }}">
+                            <button type="submit" name="do" value="clear" class="action-btn action-btn--secondary">Сбросить</button>
+                        </form>
+                    </div>
+                </div>
+                {% if result.export_path %}
+                <div class="notice">Сохранено на сетевой диск: <span class="tag-mono">{{ result.export_path }}</span></div>
+                {% endif %}
+                {% if result.warning %}
+                <div class="notice">{{ result.warning }}</div>
+                {% endif %}
+                {% if result.truncated %}
+                <div class="notice">В файле больше {{ private_max_tags }} тегов — проверены первые {{ private_max_tags }}.</div>
+                {% endif %}
+                <p class="check-summary">Проверено {{ result.rows|length }}. HARD: {{ counts.hard }}, SOFT: {{ counts.soft }}, без маски: {{ counts.none }}.</p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Тег</th>
+                                <th>Статус</th>
+                                <th>Маска</th>
+                                <th>Ошибки</th>
+                                <th>В инжиниринге</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in result.rows %}
+                            <tr>
+                                <td>{{ row.line_no }}</td>
+                                <td class="tag-mono">{{ row.tag_value }}</td>
+                                <td>
+                                    {% if row.validation_status == 'hard' %}
+                                    <span class="status-chip badge-done">HARD</span>
+                                    {% elif row.validation_status == 'soft' %}
+                                    <span class="status-chip badge-cancelled">SOFT</span>
+                                    {% else %}
+                                    <span class="status-chip badge-failed">нет маски</span>
+                                    {% endif %}
+                                </td>
+                                <td>{% if row.mask_code %}{{ row.mask_code }}{% else %}—{% endif %}</td>
+                                <td class="err-cell">{{ row.errors|default:"—" }}</td>
+                                <td>{% if row.found_in_engineering %}Да{% else %}Нет{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

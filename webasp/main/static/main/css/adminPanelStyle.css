@@ -1,0 +1,278 @@
+/* ===== CSS ДЛЯ АДМИН-ПАНЕЛИ (adminpanelStyle.css) ===== */
+
+/* Только для страницы админ-панели */
+.layout.admin-page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 70px);
+    background-color: var(--bg-body);
+    color: var(--text-main);
+}
+
+.layout.admin-page .content-area {
+    width: 100%;
+    margin: 0 auto;
+}
+
+.layout.admin-page .content-section {
+    width: 100%;
+}
+
+.layout.admin-page .content-area * {
+    box-sizing: border-box;
+}
+
+/* Общий каркас страницы */
+.admin-panel-page {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* ===== ШАПКА ===== */
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.admin-page-title {
+    color: var(--text-main);
+    margin: 0;
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+}
+
+.admin-box-title {
+    color: var(--text-main);
+    margin: 0;
+}
+
+.admin-title-icon {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+/* ===== КАРТОЧКИ СТАТИСТИКИ ===== */
+
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.admin-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 120px;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.admin-stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-soft);
+}
+
+.admin-stat-icon {
+    width: 70px;
+    height: 70px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    line-height: 1;
+    background: var(--gradient-brand);
+    color: var(--text-on-accent);
+    box-shadow: 0 6px 18px rgba(var(--brand-dark-rgb), 0.25);
+}
+
+.admin-stat-content {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.admin-stat-value {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 2.2rem;
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-stat-label {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-meta);
+}
+
+/* ===== БЛОК ПОЛЬЗОВАТЕЛЕЙ ===== */
+
+.admin-users-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.admin-users-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 14px;
+}
+
+/* Скроллбар */
+.admin-table-wrap::-webkit-scrollbar {
+    height: 10px;
+}
+
+.admin-table-wrap::-webkit-scrollbar-track {
+    background: rgba(var(--brand-dark-rgb), 0.10);
+    border-radius: 999px;
+}
+
+.admin-table-wrap::-webkit-scrollbar-thumb {
+    background: var(--gradient-brand);
+    border-radius: 999px;
+}
+
+/* ===== ТАБЛИЦА ===== */
+
+.admin-users-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+.admin-users-table thead {
+    background: var(--bg-surface-alt);
+}
+
+.admin-users-table th {
+    padding: 15px;
+    text-align: left;
+    color: var(--text-muted);
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-meta);
+    border-bottom: 2px solid var(--border-soft);
+    white-space: nowrap;
+}
+
+.admin-users-table td {
+    padding: 15px;
+    color: var(--text-main);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-body);
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+}
+
+.admin-users-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.admin-users-table tbody tr:hover {
+    background: var(--surface-brand-hover);
+}
+
+.admin-users-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Поля с длинным текстом */
+.admin-users-table td:nth-child(2),
+.admin-users-table td:nth-child(3) {
+    word-break: break-word;
+}
+
+/* ===== БЕЙДЖИ РОЛЕЙ ===== */
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: var(--font-size-tiny);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+    white-space: nowrap;
+    color: #ffffff;
+}
+
+.role-badge--admin {
+    background: var(--danger);
+}
+
+.role-badge--teacher {
+    background: var(--accent);
+}
+
+.role-badge--student {
+    background: var(--success);
+}
+
+/* Если появятся другие роли */
+.role-badge:not(.role-badge--admin):not(.role-badge--teacher):not(.role-badge--student) {
+    background: var(--text-muted);
+}
+
+/* ===== ПУСТОЕ СОСТОЯНИЕ ===== */
+
+.admin-empty-row {
+    text-align: center;
+    color: var(--text-muted) !important;
+    padding: 24px !important;
+    font-style: italic;
+}
+
+/* ===== СТАТУС ОНЛАЙН ===== */
+.online-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: var(--font-weight-semibold);
+}
+
+.status-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: background-color 0.5s ease;
+}
+
+.online-status.online .status-dot {
+    background: var(--success);
+    box-shadow: 0 0 12px rgba(40, 167, 69, 0.4);
+}
+
+.online-status.offline .status-dot {
+    background: var(--text-muted);
+}

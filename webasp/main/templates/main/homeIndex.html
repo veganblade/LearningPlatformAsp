@@ -1,0 +1,424 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Главное меню{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/homeStyle.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Основные компоненты ASP Aqua Learning -->
+<section class="asp-aqua-section">
+    <div class="container-video" style="max-width:1500px;">
+        <div class="asp-aqua-content">
+            <!-- Левая часть - видео -->
+            <!-- Левая часть - видео -->
+            <div class="asp-aqua-video">
+                <video autoplay muted loop playsinline id="theme-video"
+                    data-video-dark="{% static 'main/img/12.mp4' %}"
+                    data-video-light="{% static 'main/img/11.mp4' %}">
+                    <source src="{% static 'main/img/11.mp4' %}" type="video/mp4">
+                    Ваш браузер не поддерживает видео тег.
+                </video>
+            </div>
+                        <!-- Правая часть - картинки с описанием -->
+            <div class="asp-aqua-features">
+                <!-- Картинка 1 -->
+                <div class="feature-item">
+                    <div class="feature-image-first">
+                        <img src="{% static 'main/img/comp1.png' %}" alt="Интерактивные уроки">
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="feature-title">Интерактивные уроки</h3>
+                        <p class="feature-description">
+                            Интерактивные уроки с 3D-моделированием и виртуальной реальностью.
+                            Каждый урок включает видеокурс и практические задания
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Картинка 2 -->
+                <div class="feature-item">
+                    <div class="feature-image">
+                        <img src="{% static 'main/img/lamp.png' %}" alt="Умная аналитика">
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="feature-title">Личный кабинет</h3>
+                        <p class="feature-description">
+                            Система сохраняет прогресс обучения и предоставляет персональную
+                            статистику, задания и связь с преподавателями
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Картинка 3 -->
+                <div class="feature-item">
+                    <div class="feature-image">
+                        <img src="{% static 'main/img/metaQuestPhotoroom.png' %}" alt="VR симуляции"
+                            style="width:85%; height:85%;">
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="feature-title">VR симуляции</h3>
+                        <p class="feature-description">
+                            Полное погружение в виртуальную среду для отработки практических навыков.
+                            Симуляции реальных рабочих проектов, настройка материалов и освещения
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Картинка 4 -->
+                <div class="feature-item">
+                    <div class="feature-image">
+                        <img src="{% static 'main/img/PsAi.png' %}" alt="Библиотека моделей">
+                    </div>
+                    <div class="feature-content">
+                        <h3 class="feature-title">База знаний</h3>
+                        <p class="feature-description">
+                            Обширная база знаний включающая себя курсы 3D-моделирования,
+                            а также полезные материалы по Bitrix24, Unity и TEKLA
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <h1 class="directions-title">Добро пожаловать в систему обучения</h1>
+
+    <!-- КАРУСЕЛЬ С ФОТОГРАФИЯМИ -->
+    <section class="hero-carousel">
+        <div class="carousel-container">
+            <div class="carousel-track">
+                <!-- Слайд 1 -->
+                <div class="carousel-slide active">
+                    <div class="slide-image"
+                        style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{% static 'main/img/carousel1.jpg' %}');">
+                        <div class="slide-content">
+                            <div class="slide-text">
+                                <h2 class="slide-title">Новинка: AVEVA E3D</h2>
+                                <p class="slide-description">
+                                    Полный курс по проектированию в промышленной среде. Изучите 3D моделирование от А
+                                    до Я.
+                                </p>
+                            </div>
+                            <button class="slide-button">Начать обучение</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Слайд 2 -->
+                <div class="carousel-slide">
+                    <div class="slide-image"
+                        style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{% static 'main/img/carousel2.jpg' %}');">
+                        <div class="slide-content">
+                            <div class="slide-text">
+                                <h2 class="slide-title">VR-администрирование</h2>
+                                <p class="slide-description">
+                                    Освойте виртуальную реальность для промышленного проектирования. Интерактивные
+                                    тренажеры.
+                                </p>
+                            </div>
+                            <button class="slide-button">Смотреть демо</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Слайд 3 -->
+                <div class="carousel-slide">
+                    <div class="slide-image"
+                        style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{% static 'main/img/carousel3.jpg' %}');">
+                        <div class="slide-content">
+                            <div class="slide-text">
+                                <h2 class="slide-title">Navisworks для BIM</h2>
+                                <p class="slide-description">
+                                    Координация проектов и 4D-планирование. Научитесь управлять сложными проектами.
+                                </p>
+                            </div>
+                            <button class="slide-button">Подробнее</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Слайд 4 -->
+                <div class="carousel-slide">
+                    <div class="slide-image"
+                        style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{% static 'main/img/carousel4.jpg' %}');">
+                        <div class="slide-content">
+                            <div class="slide-text">
+                                <h2 class="slide-title">TEKLA Structures</h2>
+                                <p class="slide-description">
+                                    Проектирование металлоконструкций. Практические задания с реальными проектами.
+                                </p>
+                            </div>
+                            <button class="slide-button">Записаться</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Слайд 5 -->
+                <div class="carousel-slide">
+                    <div class="slide-image"
+                        style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{% static 'main/img/carousel5.jpg' %}');">
+                        <div class="slide-content">
+                            <div class="slide-text">
+                                <h2 class="slide-title">Bitrix24 для инженеров</h2>
+                                <p class="slide-description">
+                                    Автоматизация рабочих процессов. Управление задачами и проектами в одной системе.
+                                </p>
+                            </div>
+                            <button class="slide-button">Попробовать бесплатно</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Прогресс бар с полосками ПОД слайдером -->
+        <div class="carousel-progress-container">
+            <div class="progress-strips">
+                <button class="progress-strip active" data-slide="0">
+                    <div class="strip-background">
+                        <div class="strip-fill" style="width: 100%;"></div>
+                    </div>
+                </button>
+                <button class="progress-strip" data-slide="1">
+                    <div class="strip-background">
+                        <div class="strip-fill"></div>
+                    </div>
+                </button>
+                <button class="progress-strip" data-slide="2">
+                    <div class="strip-background">
+                        <div class="strip-fill"></div>
+                    </div>
+                </button>
+                <button class="progress-strip" data-slide="3">
+                    <div class="strip-background">
+                        <div class="strip-fill"></div>
+                    </div>
+                </button>
+                <button class="progress-strip" data-slide="4">
+                    <div class="strip-background">
+                        <div class="strip-fill"></div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- РАЗДЕЛ "НАПРАВЛЕНИЯ ОБУЧЕНИЯ" -->
+    <section class="learning-directions">
+        <h2 class="directions-title">НАПРАВЛЕНИЯ ОБУЧЕНИЯ</h2>
+        <div class="directions-grid">
+            <!-- Блок 1: AVEVA -->
+            <a href="#" class="direction-card">
+                <div class="direction-content">
+                    <h3 class="direction-name">AVEVA</h3>
+                    <div class="direction-meta">
+                        <span class="videos-count">24 видеоролика</span>
+                    </div>
+                    <div class="direction-image">
+                        <img src="{% static 'main/img/lessonAveva.jpg' %}" alt="AVEVA курс" class="course-image">
+                    </div>
+                    <div class="direction-author">
+                        <div class="author-info">
+                            <div class="author-name">Алина Маринина</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Блок 2: Navisworks -->
+            <a href="#" class="direction-card">
+                <div class="direction-content">
+                    <h3 class="direction-name">Navisworks</h3>
+                    <div class="direction-meta">
+                        <span class="videos-count">18 видеороликов</span>
+                    </div>
+                    <div class="direction-image">
+                        <img src="{% static 'main/img/lessonNavis.png' %}" alt="Navisworks курс" class="course-image">
+                    </div>
+                    <div class="direction-author">
+                        <div class="author-info">
+                            <div class="author-name">Мария Ковалева</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Блок 3: TEKLA -->
+            <a href="#" class="direction-card">
+                <div class="direction-content">
+                    <h3 class="direction-name">TEKLA</h3>
+                    <div class="direction-meta">
+                        <span class="videos-count">32 видеоролика</span>
+                    </div>
+                    <div class="direction-image">
+                        <img src="{% static 'main/img/lessonTekla.png' %}" alt="TEKLA курс" class="course-image">
+                    </div>
+                    <div class="direction-author">
+                        <div class="author-info">
+                            <div class="author-name">Дмитрий Смирнов</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Блок 4: VR-администрирование -->
+            <a href="#" class="direction-card">
+                <div class="direction-content">
+                    <h3 class="direction-name">VR-администрирование</h3>
+                    <div class="direction-meta">
+                        <span class="videos-count">15 видеороликов</span>
+                    </div>
+                    <div class="direction-image">
+                        <img src="{% static 'main/img/lessonVR.jpg' %}" alt="VR-администрирование курс"
+                            class="course-image">
+                    </div>
+                    <div class="direction-author">
+                        <div class="author-info">
+                            <div class="author-name">Дмитрий Чувашов</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Блок 5: Bitrix24 -->
+            <a href="#" class="direction-card">
+                <div class="direction-content">
+                    <h3 class="direction-name">Bitrix24</h3>
+                    <div class="direction-meta">
+                        <span class="videos-count">1 видеоролик</span>
+                    </div>
+                    <div class="direction-image">
+                        <img src="{% static 'main/img/lessonBitrix.jpg' %}" alt="Bitrix24 курс" class="course-image">
+                    </div>
+                    <div class="direction-author">
+                        <div class="author-info">
+                            <div class="author-name">Максим Большаков</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Блок 6: Программирование -->
+            <a href="#" class="direction-card">
+                <div class="direction-content">
+                    <h3 class="direction-name">Программирование</h3>
+                    <div class="direction-meta">
+                        <span class="videos-count">45 видеороликов</span>
+                    </div>
+                    <div class="direction-image">
+                        <img src="{% static 'main/img/lessonProg.png' %}" alt="Программирование курс"
+                            class="course-image">
+                    </div>
+                    <div class="direction-author">
+                        <div class="author-info">
+                            <div class="author-name">Сергей Васильев</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- РАЗДЕЛ "УЧИСЬ У ЛУЧШИХ" -->
+    <section class="best-teachers">
+        <div class="teachers-container">
+            <div class="teachers-header">
+                <h2 class="teachers-title">Наши преподаватели</h2>
+                <p class="teachers-description">
+                    Мы на связи с нашими студентами и понимаем как бывает непросто начинать новое: изучать незнакомые
+                    программы, разбираться в терминах и прокачивать насмотренность. Авторы наших курсов уже прошли этот
+                    путь и помогут тебе — объяснят всё простым языком и со знанием дела.
+                </p>
+
+                <!-- Кнопки навигации сверху справа -->
+                <div class="teachers-nav">
+                    <button class="teachers-prev">‹</button>
+                    <button class="teachers-next">›</button>
+                </div>
+            </div>
+
+            <!-- Карусель преподавателей -->
+            <div class="teachers-carousel">
+                <div class="teachers-track">
+                    <!-- Преподаватель 1 -->
+                    <div class="teacher-card">
+                        <div class="teacher-photo">
+                            <img src="{% static 'main/img/Chuvashov.jpg' %}" alt="Алексей Баранов" class="teacher-img">
+                        </div>
+                        <div class="teacher-info">
+                            <h3 class="teacher-name">Дмитрий<br>Чувашов</h3>
+                            <p class="teacher-quote">«VR открывает возможности, которые раньше были доступны только в
+                                воображении»</p>
+                        </div>
+                    </div>
+
+                    <!-- Преподаватель 2 -->
+                    <div class="teacher-card">
+                        <div class="teacher-photo">
+                            <img src="{% static 'main/img/Badrutdinova.jpg' %}" alt="Мария Ковалева"
+                                class="teacher-img">
+                        </div>
+                        <div class="teacher-info">
+                            <h3 class="teacher-name">Диана<br>Бадрутдинова</h3>
+                            <p class="teacher-quote">«У нас все просто: спросил - ответили. Переспросил - забанили...»
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Преподаватель 3 -->
+                    <div class="teacher-card">
+                        <div class="teacher-photo">
+                            <img src="{% static 'main/img/Bolshakov.jpg' %}" alt="Дмитрий Смирнов" class="teacher-img">
+                        </div>
+                        <div class="teacher-info">
+                            <h3 class="teacher-name">Максим<br>Большаков</h3>
+                            <p class="teacher-quote">«Пробуйте, ошибайтесь, переспрашивайте: именно так рождается
+                                уверенное владение системой»</p>
+                        </div>
+                    </div>
+
+                    <!-- Преподаватель 4 -->
+                    <div class="teacher-card">
+                        <div class="teacher-photo">
+                            <img src="{% static 'main/img/Marinina.jpg' %}" alt="Игорь Петров" class="teacher-img">
+                        </div>
+                        <div class="teacher-info">
+                            <h3 class="teacher-name">Алина<br>Маринина</h3>
+                            <p class="teacher-quote">«Каждый вопрос - это опора для знаний, а каждая ошибка - крепёж к
+                                настоящему мастерству в кабельных системах и AVEVA»</p>
+                        </div>
+                    </div>
+
+                    <!-- Преподаватель 5 -->
+                    <div class="teacher-card">
+                        <div class="teacher-photo">
+                            <img src="{% static 'main/img/Shigapova.png' %}" alt="Ольга Лебедева" class="teacher-img">
+                        </div>
+                        <div class="teacher-info">
+                            <h3 class="teacher-name">Адилия<br>Шигапова</h3>
+                            <p class="teacher-quote">«Вопросы превращаю в решения»</p>
+                        </div>
+                    </div>
+
+                    <!-- Преподаватель 6 -->
+                    <div class="teacher-card">
+                        <div class="teacher-photo">
+                            <img src="{% static 'main/img/Inkova.jpg' %}" alt="Сергей Васильев" class="teacher-img">
+                        </div>
+                        <div class="teacher-info">
+                            <h3 class="teacher-name">Ксения<br>Инькова</h3>
+                            <p class="teacher-quote">«Мотивации и импровизации»</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

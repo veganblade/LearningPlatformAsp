@@ -1,0 +1,82 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}ASP Aqua Learning{% endblock %}</title>
+
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+
+    <!-- Общие стили -->
+    <link rel="stylesheet" href="{% static 'main/css/baseStyle.css' %}">
+    <link rel="stylesheet" href="{% static 'main/css/navbarStyle.css' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Oswald:wght@200..700&display=swap"
+        rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body data-user-last-name="{{ user.last_name }}" data-user-first-name="{{ user.first_name }}"
+    data-user-email="{{ user.email }}">
+
+    <!-- Навигационная панель (ОБЩАЯ ДЛЯ ВСЕХ СТРАНИЦ) -->
+    {% include 'includes/navbar.html' %}
+
+    <!-- Основной контент страницы -->
+    <main class="main-content">
+        {% block content %}
+        <!-- Контент будет здесь -->
+        {% endblock %}
+    </main>
+
+    <!-- Модальное окно подтверждения выхода -->
+    <div id="logout-modal" class="logout-modal">
+        <div class="logout-modal-content">
+            <div class="logout-modal-header">
+                <h3 class="logout-modal-title">Подтверждение выхода</h3>
+            </div>
+
+            <div class="logout-modal-body">
+                <p class="logout-modal-text">Вы уверены, что хотите выйти из системы?</p>
+
+                <div class="logout-modal-actions">
+                    <button type="button" class="logout-modal-btn logout-modal-btn-cancel">
+                        Остаться
+                    </button>
+                    <form id="logout-form-final" action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-modal-btn logout-modal-btn-confirm">
+                            Выйти
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Общие скрипты -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'main/js/baseScript.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <script src="{% static 'main/js/navbarScript.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

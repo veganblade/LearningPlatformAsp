@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}PDF SCAN — проверка тегов{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'pdf_scan/css/pdfScanStyle.css' %}?v=share6">
+{% endblock %}
+
+{% block content %}
+<div class="layout pdf-scan-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="page-head page-head--subnav">
+                <h1 class="panel-title font-heading-md">PDF SCAN</h1>
+                <nav class="pdf-scan-subnav" aria-label="Раздел PDF SCAN">
+                    <a href="{% url 'pdf_scan:scan_list' %}" class="pdf-scan-subnav__item">Очередь PDF</a>
+                    <a href="{% url 'pdf_scan:tag_check' %}" class="pdf-scan-subnav__item is-active">Проверка тегов</a>
+                    {% if can_tag_check_private %}
+                    <a href="{% url 'pdf_scan:tag_check_private' %}" class="pdf-scan-subnav__item">Проверка тегов (private)</a>
+                    {% endif %}
+                </nav>
+            </div>
+
+            <div class="app-panel form-panel tag-check-panel-wrap">
+                <form method="post" enctype="multipart/form-data" class="standard-form" id="tag-check-form"
+                      data-scan-profile="{{ profile }}"
+                      data-profile-labels="{{ profile_labels_json }}"
+                      data-prefs-url="{% url 'pdf_scan:api_scan_prefs' %}"
+                      data-result-mode="{% if result.rows and result.mode == 'file' %}file{% else %}one{% endif %}">
+                    {% csrf_token %}
+                    {% if token %}<input type="hidden" name="token" value="{{ token }}">{% endif %}
+                    {% if result.error %}
+                    <div class="form-message--error">{{ result.error }}</div>
+                    {% endif %}
+
+                    <input type="hidden" name="profile" id="tag-check-profile" value="{{ profile }}">
+
+                    <p class="tag-check-lead">Профиль: <strong id="tag-check-profile-label">{{ profile_label }}</strong> — на вкладке «Очередь PDF».</p>
+
+                    <div class="radio-group radio-group--pills" id="tag-check-mode">
+                        <label>
+                            <input type="radio" name="tag_check_mode" value="one"
+                                {% if not result.rows or result.mode != 'file' %}checked{% endif %}>
+                            Один тег
+                        </label>
+                        <label>
+                            <input type="radio" name="tag_check_mode" value="file"
+                                {% if result.rows and result.mode == 'file' %}checked{% endif %}>
+                            Файл
+                        </label>
+                    </div>
+
+                    <div class="tag-check-panel" id="tag-panel-one" {% if result.rows and result.mode == 'file' %}hidden{% endif %}>
+                        <span class="form-help">Введите тег и нажмите «Проверить» или Enter.</span>
+                        <div class="tag-line">
+                            <input type="text" name="tag" value="{{ result.typed|default:'' }}" placeholder="Например: 12450-SS-001" autocomplete="off" spellcheck="false">
+                            <button type="submit" name="do" value="one" class="action-btn action-btn--primary">Проверить</button>
+                        </div>
+
+                        {% if result.rows and result.mode == 'one' %}
+                        <div class="tag-check-result-block">
+                            {% with row=result.rows.0 %}
+                            <div class="check-card">
+                                <div class="check-card__top">
+                                    <div class="check-card__tag">{{ row.tag_value }}</div>
+                                    {% if row.validation_status == 'hard' %}
+                                    <span class="status-chip badge-done">HARD</span>
+                                    {% elif row.validation_status == 'soft' %}
+                                    <span class="status-chip badge-cancelled">SOFT</span>
+                                    {% else %}
+                                    <span class="status-chip badge-failed">нет маски</span>
+                                    {% endif %}
+                                </div>
+                                <dl class="check-meta">
+                                    <dt>SOFT</dt>
+                                    <dd>{% if row.soft_codes %}{{ row.soft_codes|join:", " }}{% else %}не найдена{% endif %}</dd>
+                                    <dt>HARD</dt>
+                                    <dd>
+                                        {% if row.hard_state == 'off' %}маски не загружены
+                                        {% elif row.hard_codes %}{{ row.hard_codes|join:", " }}
+                                        {% else %}не найдена{% endif %}
+                                    </dd>
+                                    {% if row.error_lines or row.errors %}
+                                    <dt>Ошибки</dt>
+                                    <dd>
+                                        {% if row.error_lines %}
+                                        <ul class="err-list">
+                                            {% for line in row.error_lines %}<li>{{ line }}</li>{% endfor %}
+                                        </ul>
+                                        {% else %}
+                                        {{ row.errors }}
+                                        {% endif %}
+                                    </dd>
+                                    {% endif %}
+                                    <dt>В инжиниринге</dt>
+                                    <dd>{% if row.found_in_engineering %}Да{% if row.sharepoint_id %} (id={{ row.sharepoint_id }}){% endif %}{% else %}Нет{% endif %}</dd>
+                                </dl>
+                            </div>
+                            {% endwith %}
+                            <div class="tag-check-clear">
+                                <a class="action-btn action-btn--secondary" href="{% url 'pdf_scan:tag_check_excel' token %}">Скачать Excel</a>
+                                <button type="submit" name="do" value="clear" class="action-btn action-btn--secondary">Сбросить результат</button>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="tag-check-panel" id="tag-panel-file" {% if not result.rows or result.mode != 'file' %}hidden{% endif %}>
+                        <span class="form-help">Excel и CSV — первый столбец. Текст — одна строка, один тег. До 5 МБ и 5000 тегов.</span>
+                        <label class="file-drop" id="tag-drop">
+                            <input type="file" name="tag_file" id="tag_file" accept=".xlsx,.txt,.csv,text/plain,text/csv">
+                            <span class="file-drop__btn">Выбрать файл</span>
+                            <span class="file-drop__hint" id="tag-file-label">Файл не выбран. Можно перетащить сюда.</span>
+                        </label>
+                        <div class="form-actions tag-check-file-actions">
+                            <button type="submit" name="do" value="file" class="action-btn action-btn--primary">Проверить</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            {% if result.rows and result.mode == 'file' %}
+            <div class="app-panel tag-check-results">
+                <div class="jobs-head">
+                    <h2 class="section-title">Результат</h2>
+                    <div class="page-actions">
+                        <a class="action-btn action-btn--secondary" href="{% url 'pdf_scan:tag_check_excel' token %}">Скачать Excel</a>
+                        <form method="post" action="" class="inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="token" value="{{ token }}">
+                            <button type="submit" name="do" value="clear" class="action-btn action-btn--secondary">Сбросить</button>
+                        </form>
+                    </div>
+                </div>
+                {% if result.warning %}
+                <div class="notice">{{ result.warning }}</div>
+                {% endif %}
+                {% if result.truncated %}
+                <div class="notice">В файле больше 5000 тегов — проверены первые 5000.</div>
+                {% endif %}
+                <p class="check-summary">Проверено {{ result.rows|length }}. HARD: {{ counts.hard }}, SOFT: {{ counts.soft }}, без маски: {{ counts.none }}.</p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Тег</th>
+                                <th>Статус</th>
+                                <th>Маска</th>
+                                <th>Ошибки</th>
+                                <th>В инжиниринге</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in result.rows %}
+                            <tr>
+                                <td>{{ row.line_no }}</td>
+                                <td class="tag-mono">{{ row.tag_value }}</td>
+                                <td>
+                                    {% if row.validation_status == 'hard' %}
+                                    <span class="status-chip badge-done">HARD</span>
+                                    {% elif row.validation_status == 'soft' %}
+                                    <span class="status-chip badge-cancelled">SOFT</span>
+                                    {% else %}
+                                    <span class="status-chip badge-failed">нет маски</span>
+                                    {% endif %}
+                                </td>
+                                <td>{% if row.mask_code %}{{ row.mask_code }}{% else %}—{% endif %}</td>
+                                <td class="err-cell">{{ row.errors|default:"—" }}</td>
+                                <td>{% if row.found_in_engineering %}Да{% else %}Нет{% endif %}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'pdf_scan/js/tagCheck.js' %}?v=5"></script>
+{% endblock %}

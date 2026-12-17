@@ -1,0 +1,214 @@
+    .layout.base-form-page .form-page-head {
+        margin-bottom: 24px;
+    }
+
+    .layout.base-form-page .form-page-head .panel-title {
+        margin: 0 0 10px;
+        color: var(--text-main);
+        padding-left: 10px;
+        border-left: 4px solid var(--accent);
+    }
+
+    .layout.base-form-page .form-back-link {
+        color: var(--accent);
+        text-decoration: none;
+        font-size: var(--font-size-body);
+        font-weight: var(--font-weight-medium);
+        line-height: var(--line-height-body);
+        transition: color 0.25s ease, transform 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .layout.base-form-page .form-back-link:hover {
+        color: var(--accent-hover-dark);
+        transform: translateX(-2px);
+    }
+
+    .layout.base-form-page .form-panel {
+        padding: var(--panel-padding);
+    }
+
+    .layout.base-form-page .standard-form {
+        width: 100%;
+    }
+
+    .layout.base-form-page .form-message {
+        padding: 14px 18px;
+        border-radius: 12px;
+        margin-bottom: 22px;
+        font-size: var(--font-size-body);
+        font-weight: var(--font-weight-medium);
+        line-height: var(--line-height-body);
+    }
+
+    .layout.base-form-page .form-message--error {
+        background: linear-gradient(135deg, #e35d6a, var(--danger));
+        color: white;
+    }
+
+    .layout.base-form-page .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px 20px;
+    }
+
+    .layout.base-form-page .form-field {
+        min-width: 0;
+    }
+
+    .layout.base-form-page .form-field--full {
+        grid-column: 1 / -1;
+    }
+
+    .layout.base-form-page .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-main);
+        font-size: var(--font-size-body);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-body);
+    }
+
+    .layout.base-form-page .form-required {
+        color: var(--danger);
+        margin-left: 4px;
+    }
+
+    .layout.base-form-page .form-help {
+        display: block;
+        margin-top: 6px;
+        color: var(--text-muted);
+        font-size: var(--font-size-meta);
+        line-height: var(--line-height-meta);
+    }
+
+    .layout.base-form-page .form-errors {
+        color: var(--danger);
+        margin-top: 6px;
+        font-size: var(--font-size-meta);
+        line-height: var(--line-height-meta);
+    }
+
+    .layout.base-form-page .form-errors ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .layout.base-form-page .form-actions {
+        margin-top: 28px;
+        display: flex;
+        gap: 12px;
+    }
+
+    .layout.base-form-page input[type="text"],
+    .layout.base-form-page input[type="email"],
+    .layout.base-form-page input[type="url"],
+    .layout.base-form-page input[type="number"],
+    .layout.base-form-page input[type="password"],
+    .layout.base-form-page textarea,
+    .layout.base-form-page select {
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 14px;
+        background: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+        border: 2px solid var(--border-soft);
+        border-radius: 12px;
+        color: var(--text-main);
+        font-size: var(--font-size-body);
+        font-family: var(--font-family-base);
+        line-height: var(--line-height-body);
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .layout.base-form-page textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .layout.base-form-page input:focus,
+    .layout.base-form-page textarea:focus,
+    .layout.base-form-page select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--focus-ring-brand);
+    }
+
+    .layout.base-form-page input[type="file"] {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 12px;
+        background: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+        border: 2px solid var(--border-soft);
+        border-radius: 12px;
+        color: var(--text-main);
+        font-size: var(--font-size-body);
+        font-family: var(--font-family-base);
+        box-sizing: border-box;
+    }
+
+    .layout.base-form-page input[type="file"]:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--focus-ring-brand);
+    }
+
+    .layout.base-form-page .form-field--checkbox {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    .layout.base-form-page .form-checkbox-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-main);
+        font-size: var(--font-size-body);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-body);
+        cursor: pointer;
+    }
+
+    .layout.base-form-page input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: var(--accent);
+        flex-shrink: 0;
+    }
+
+    .layout.base-form-page .action-btn {
+        min-height: 42px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: var(--font-size-nav);
+        font-weight: var(--font-weight-semibold);
+        line-height: var(--line-height-heading);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: var(--font-family-base);
+    }
+
+    .layout.base-form-page .action-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .layout.base-form-page .action-btn--primary {
+        background: var(--gradient-brand);
+        color: white;
+        box-shadow: 0 6px 18px rgba(var(--brand-dark-rgb), 0.25);
+    }
+
+    .layout.base-form-page .action-btn--secondary {
+        background: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+        color: var(--text-main);
+        border: 1px solid var(--border-soft);
+    }

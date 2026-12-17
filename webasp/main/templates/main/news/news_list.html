@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Новости и обновления{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/newsStyle/newsStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout news-page">
+    <div class="content-area">
+        <div class="content-section">
+            <div class="news-header">
+                <h1 class="panel-title font-heading-lg">📢 Новости и обновления</h1>
+                {% if user.is_staff %}
+                <a href="{% url 'news_create' %}" class="btn btn-primary">➕ Создать новость</a>
+                {% endif %}
+            </div>
+
+            <!-- Вертикальная лента новостей (вместо сетки) -->
+            <div class="news-feed">
+                {% for news in news_list %}
+                <article class="news-card {% if news.is_pinned %}pinned{% endif %}">
+                    {% if news.is_pinned %}
+                    <div class="pinned-badge">📌 Закреплено</div>
+                    {% endif %}
+                    {% if news.image %}
+                    <div class="news-image-wrapper">
+                        <img src="{{ news.image.url }}" alt="{{ news.title }}" class="news-image">
+                    </div>
+                    {% endif %}
+                    <div class="news-content">
+                        <h2><a href="{% url 'news_detail' news.pk %}">{{ news.title }}</a></h2>
+                        <p class="news-meta">
+                            <span class="news-author">{{ news.author.get_full_name_display }}</span>
+                            <span class="news-date">{{ news.created_at|date:"d.m.Y H:i" }}</span>
+                        </p>
+                        <p class="news-excerpt">{{ news.content|truncatewords:40|safe }}</p>
+                        <div class="news-footer">
+                            <span>💬 {{ news.get_comments_count }}</span>
+                            <span>❤️ {{ news.get_reactions_count|length }}</span>
+                            <a href="{% url 'news_detail' news.pk %}" class="btn btn-secondary">Читать далее</a>
+                        </div>
+                    </div>
+                </article>
+                {% empty %}
+                <div class="news-empty">
+                    <p>Новостей пока нет. Следите за обновлениями!</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+# Не отправлять в контекст сборки то, что в образе не нужно:
+# ./webasp монтируется томом в /app, медиа — MEDIA_PATH (/mnt/edu-share), в образе они лишние.
+.git
+.idea
+.env
+webasp/media
+webasp/staticfiles
+**/__pycache__
+**/*.pyc

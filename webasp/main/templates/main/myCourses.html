@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Мои курсы{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/profileStyle.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'main/css/coursesStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout profile-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <!-- Заголовок -->
+            <div class="courses-header-wrapper">
+                <h2 class="panel-title font-heading-lg">Мои курсы</h2>
+            </div>
+
+            <!-- Фильтры -->
+            <div class="knowledge-filter-bar">
+                <a href="{% url 'my_courses' %}" class="filter-chip {% if not filter_status %}is-active{% endif %}">Все</a>
+                <a href="?status=active" class="filter-chip {% if filter_status == 'active' %}is-active{% endif %}">В процессе</a>
+                <a href="?status=completed" class="filter-chip {% if filter_status == 'completed' %}is-active{% endif %}">Пройдены</a>
+                <a href="?status=not_started" class="filter-chip {% if filter_status == 'not_started' %}is-active{% endif %}">Не начаты</a>
+            </div>
+
+            <!-- Список курсов (в точности как в личном кабинете) -->
+            <div class="courses-status-list">
+                {% if courses_data %}
+                    {% for course_data in courses_data %}
+                    <div class="course-status-item">
+                        <div class="course-status-main">
+                            <div class="course-status-image-wrap">
+                                {% if course_data.cover_image %}
+                                    <img src="{{ course_data.cover_image }}" alt="{{ course_data.course.title }}" class="course-status-image">
+                                {% else %}
+                                    <img src="{% static 'main/img/default-course.jpg' %}" alt="{{ course_data.course.title }}" class="course-status-image">
+                                {% endif %}
+                            </div>
+                            <div class="course-status-content">
+                                <div class="course-status-header">
+                                    <div>
+                                        <h3 class="course-status-title font-heading-md">
+                                            <a href="{% url 'study_course' course_data.course.pk %}" style="color: inherit; text-decoration: none;">
+                                                {{ course_data.course.title }}
+                                            </a>
+                                        </h3>
+                                        <p class="course-status-teacher">Преподаватель: {{ course_data.teacher_name }}</p>
+                                    </div>
+                                    <span class="course-status-badge {{ course_data.badge_class }}">{{ course_data.status_display }}</span>
+                                </div>
+                                <p class="course-status-task">
+                                    {% if course_data.completed_lessons == 0 %}
+                                        Курс добавлен в обучение
+                                    {% elif course_data.completed_lessons == course_data.total_lessons %}
+                                        Все уроки пройдены
+                                    {% else %}
+                                        Пройдено {{ course_data.completed_lessons }} из {{ course_data.total_lessons }} уроков
+                                    {% endif %}
+                                </p>
+                                <div class="course-status-progress">
+                                    <div class="progress-meta">
+                                        <span class="progress-label">Прогресс</span>
+                                        <span class="progress-value">{{ course_data.progress }}%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill {% if course_data.progress == 100 %}progress-fill-completed{% endif %}" style="width: {{ course_data.progress }}%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="course-status-item" style="text-align: center; padding: 30px 0;">
+                        <p style="color: var(--text-muted);">Вы пока не записаны ни на один курс</p>
+                        <a href="{% url 'courses' %}" class="btn btn-primary" style="margin-top: 12px; text-decoration: none; display: inline-block;">Перейти к курсам</a>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

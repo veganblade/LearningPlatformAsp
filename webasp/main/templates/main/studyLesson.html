@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ lesson.title }} - {{ lesson.course.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/studyLessonStyle.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="lesson-page">
+    <main class="lesson-main">
+        <div class="lesson-content-area">
+            <!-- Навигация -->
+            <div class="lesson-nav">
+                <div class="lesson-nav-left">
+                    <a href="{% url 'study_course' lesson.course.pk %}" class="lesson-back-link">
+                        ← Назад к курсу
+                    </a>
+                    <h1 class="lesson-heading">{{ lesson.title }}</h1>
+                    <p class="lesson-breadcrumb">
+                        {{ lesson.course.title }} • {{ lesson.get_lesson_type_display }}
+                    </p>
+                </div>
+
+                <div class="lesson-nav-buttons">
+                    {% if prev_lesson %}
+                    <a href="{% url 'study_lesson' prev_lesson.pk %}" class="btn btn-secondary">
+                        ← Предыдущий
+                    </a>
+                    {% endif %}
+
+                    {% if next_lesson %}
+                    <a href="{% url 'study_lesson' next_lesson.pk %}" class="btn btn-primary">
+                        Следующий →
+                    </a>
+                    {% else %}
+                    <button onclick="completeLesson()" class="btn btn-success">
+                        Завершить урок
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Основной контент -->
+            <div class="lesson-grid">
+                <div class="lesson-main-col">
+                    <!-- Видео из материалов урока -->
+                    {% if first_video_resource and video_stream_url %}
+                        <div class="lesson-video-panel">
+                            <video controls class="video-player">
+                                <source src="{{ video_stream_url }}" type="video/mp4">
+                                Ваш браузер не поддерживает видео.
+                            </video>
+                        </div>
+                    {% elif lesson.lesson_type == 'video' and lesson.video_url %}
+                        <div class="lesson-video-panel">
+                            <div class="video-wrapper">
+                                <iframe src="{{ lesson.video_url|safe }}" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                    {% elif lesson.lesson_type == 'video' and lesson.video_file and lesson_video_stream_url %}
+                        <div class="lesson-video-panel">
+                            <video controls class="video-player">
+                                <source src="{{ lesson_video_stream_url }}" type="video/mp4">
+                                Ваш браузер не поддерживает видео.
+                            </video>
+                        </div>
+                    {% endif %}
+
+                    <!-- Информация о преподавателе -->
+                    <div class="lesson-text-panel">
+                        <div class="teacher-content">
+                            <div class="teacher-avatar">
+                                {% if lesson.course.teacher.photo %}
+                                    <img src="{{ lesson.course.teacher.photo.url }}" alt="{{ lesson.course.teacher.get_full_name_display }}">
+                                {% else %}
+                                    <div class="teacher-initials">
+                                        {{ lesson.course.teacher.get_initials }}
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="teacher-info">
+                                <div class="teacher-name">{{ lesson.course.teacher.get_full_name_display }}</div>
+                                <div class="teacher-position">Преподаватель</div>
+                                <a href="https://teams.microsoft.com/l/chat/0/0?users={{ teacher_email }}" target="_blank" class="teacher-chat-btn">💬 Написать</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Описание -->
+                    {% if lesson.description %}
+                    <div class="lesson-text-panel">
+                        <h4 class="lesson-panel-title">Описание</h4>
+                        <p class="lesson-desc">{{ lesson.description|linebreaks }}</p>
+
+                        {% if course_tags %}
+                        <div class="tags-container">
+                            {% for tag in course_tags %}
+                                <span class="tag">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Тест -->
+                    {% if quiz %}
+                    <div class="lesson-text-panel">
+                        <h4 class="lesson-panel-title">Тестирование</h4>
+                        {% if attempt %}
+                            <p>Вы уже проходили тест. Результат: {{ attempt.percent }}% ({{ attempt.grade|default:"без оценки" }})</p>
+                            <button id="retakeQuizBtn" class="btn btn-primary">Пройти заново</button>
+                        {% else %}
+                            <button id="startQuizBtn" class="btn btn-primary">Начать тестирование</button>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Боковая панель -->
+                <aside class="lesson-side-col">
+                    <!-- Информация -->
+                    <div class="lesson-info-panel">
+                        <h4 class="lesson-panel-title">Информация</h4>
+
+                        <div class="info-list">
+                            <div class="info-row">
+                                <span class="info-label">Тип:</span>
+                                <span class="info-value">{{ lesson.get_lesson_type_display }}</span>
+                            </div>
+
+                            {% if lesson.duration %}
+                            <div class="info-row">
+                                <span class="info-label">Длительность:</span>
+                                <span class="info-value">{{ lesson.duration }}</span>
+                            </div>
+                            {% endif %}
+
+                            <div class="info-row">
+                                <span class="info-label">Статус:</span>
+                                <span class="info-value {% if progress.is_completed %}status-done{% else %}status-active{% endif %}">
+                                    {% if progress.is_completed %}Изучено{% else %}В процессе{% endif %}
+                                </span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label">Сложность:</span>
+                                <span class="info-value">
+                                    {% if lesson.course.level == 'beginner' %}Начальный
+                                    {% elif lesson.course.level == 'intermediate' %}Средний
+                                    {% else %}Продвинутый{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ресурсы (без тестов) -->
+                    {% if resources %}
+                    <div class="lesson-info-panel">
+                        <h4 class="lesson-panel-title">Материалы урока</h4>
+                        <div class="materials-list">
+                            {% for resource in resources %}
+                            {% if resource.resource_type != 'quiz' %}
+                            <div class="material-row">
+                                <span class="material-icon">
+                                    {% if resource.resource_type == 'file' %}📁
+                                    {% elif resource.resource_type == 'image' %}🖼️
+                                    {% elif resource.resource_type == 'video' %}🎬
+                                    {% elif resource.resource_type == 'link' %}🔗
+                                    {% elif resource.resource_type == 'quiz' %}📋
+                                    {% else %}📎{% endif %}
+                                </span>
+                                <div class="material-details">
+                                    <span class="material-title">{{ resource.title }}</span>
+                                    {% if resource.description %}
+                                    <span class="material-desc">{{ resource.description|truncatechars:30 }}</span>
+                                    {% endif %}
+                                </div>
+                                {% if resource.file %}
+                                    <a href="{{ resource.file.url }}" target="_blank" class="material-link" title="Скачать">📥</a>
+                                {% elif resource.url %}
+                                    <a href="{{ resource.url }}" target="_blank" class="material-link" title="Открыть">🔗</a>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Прогресс -->
+                    <div class="lesson-info-panel">
+                        <h4 class="lesson-panel-title">Ваш прогресс</h4>
+
+                        <div class="progress-section">
+                            <div class="progress-bar">
+                                <div id="progress-bar" class="progress-fill" style="width: {% if progress.is_completed %}100{% else %}50{% endif %}%;"></div>
+                            </div>
+
+                            <button id="complete-btn" onclick="completeLesson()" class="btn btn-block {% if progress.is_completed %}btn-done{% else %}btn-brand{% endif %}">
+                                {% if progress.is_completed %}✓ Урок изучен{% else %}Отметить как изученный{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Модальное окно теста -->
+<div id="quizModal" class="modal">
+    <div class="modal-content quiz-modal-content">
+        <div class="modal-scroll">
+            <div id="quizContainer">
+                <!-- Вопросы загружаются динамически -->
+            </div>
+            <div id="quizResultContainer" style="display:none;">
+                <!-- Результаты -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения действий -->
+<div id="confirmActionModal" class="modal">
+    <div class="modal-content" style="max-width: 480px;">
+        <div class="modal-header">
+            <h3 id="confirmActionTitle">Подтверждение</h3>
+            <span class="modal-close" onclick="closeConfirmAction()">×</span>
+        </div>
+        <div class="modal-body" style="margin-bottom: 20px;">
+            <p id="confirmActionMessage"></p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeConfirmAction()">Отмена</button>
+            <button class="btn btn-primary" id="confirmActionBtn">Подтвердить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно результатов теста -->
+<div id="quizResultModal" class="modal">
+    <div class="modal-content quiz-result-modal-content">
+        <div class="modal-header">
+            <h3>Результаты теста</h3>
+            <button type="button" class="modal-close" onclick="closeResultModal()">×</button>
+        </div>
+        <div class="modal-body" id="quizResultBody">
+            <!-- Заполняется динамически -->
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeResultModal()">Закрыть</button>
+            <button type="button" class="btn btn-primary" id="retakeQuizFromResultBtn">Пройти заново</button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/studyLessonScript.js' %}"></script>
+<script>
+    // Передаём данные в JS
+    window.quizData = {
+        lessonId: {{ lesson.id }},
+        hasQuiz: {% if quiz %}true{% else %}false{% endif %},
+        hasAttempt: {% if attempt %}true{% else %}false{% endif %}
+    };
+</script>
+{% endblock %}

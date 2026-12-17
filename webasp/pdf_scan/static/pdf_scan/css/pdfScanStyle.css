@@ -1,0 +1,964 @@
+.pdf-scan-page {
+    color-scheme: dark;
+}
+
+html[data-theme="light"] .pdf-scan-page {
+    color-scheme: light;
+}
+
+.pdf-scan-page .page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.pdf-scan-page .page-head .panel-title {
+    margin: 0;
+    color: var(--text-main);
+    padding-left: 10px;
+    border-left: 4px solid var(--accent);
+}
+
+.pdf-scan-page .page-head--subnav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 0;
+}
+
+.pdf-scan-page .pdf-scan-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0 10px;
+    margin: 0;
+    padding: 12px 0 0 6px;
+    border-bottom: 2px solid var(--border-soft);
+}
+
+.pdf-scan-page .pdf-scan-subnav__item {
+    position: relative;
+    display: inline-block;
+    margin: 0 0 -2px;
+    padding: 10px 22px 11px 18px;
+    border: 2px solid var(--border-soft);
+    border-bottom: none;
+    border-radius: 0 14px 0 0;
+    background: var(--bg-surface-alt);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-meta);
+    text-decoration: none;
+    color: var(--text-muted);
+    box-sizing: border-box;
+    transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.pdf-scan-page .pdf-scan-subnav__item::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: -11px;
+    width: min(5.75rem, 52%);
+    height: 12px;
+    border: 2px solid var(--border-soft);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    background: inherit;
+    box-sizing: border-box;
+    transition: inherit;
+}
+
+.pdf-scan-page .pdf-scan-subnav__item:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+}
+
+.pdf-scan-page .pdf-scan-subnav__item:hover::before {
+    border-color: var(--accent);
+}
+
+.pdf-scan-page .pdf-scan-subnav__item.is-active {
+    z-index: 1;
+    padding-bottom: 13px;
+    background: var(--bg-surface);
+    color: var(--accent);
+    border-color: var(--border-soft);
+    pointer-events: none;
+}
+
+.pdf-scan-page .pdf-scan-subnav__item.is-active::before {
+    background: var(--bg-surface);
+}
+
+.pdf-scan-page .page-head--subnav + .app-panel,
+.pdf-scan-page .page-head--subnav + .jobs-head {
+    margin-top: 22px;
+}
+
+.pdf-scan-page .page-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.pdf-scan-page .inline-form {
+    display: inline;
+}
+
+.pdf-scan-page .inline-form[hidden] {
+    display: none !important;
+}
+
+#download-actions {
+    margin-top: 1rem;
+}
+
+.pdf-scan-page .action-btn {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: var(--font-size-nav);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-heading);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: var(--font-family-base);
+}
+
+.pdf-scan-page .action-btn:hover {
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+.pdf-scan-page .action-btn--primary {
+    background: var(--gradient-brand);
+    color: white;
+    box-shadow: 0 6px 18px rgba(var(--brand-dark-rgb), 0.25);
+}
+
+.pdf-scan-page .action-btn--secondary {
+    background: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+}
+
+.pdf-scan-page .action-btn--danger {
+    background: linear-gradient(135deg, #e35d6a, var(--danger));
+    color: white;
+    box-shadow: 0 6px 18px rgba(220, 53, 69, 0.22);
+}
+
+.pdf-scan-page .messages {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+}
+
+.pdf-scan-page .messages li {
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    font-weight: var(--font-weight-medium);
+}
+
+.pdf-scan-page .messages .success {
+    background: rgba(40, 167, 69, 0.15);
+    color: var(--success);
+    border: 1px solid rgba(40, 167, 69, 0.35);
+}
+
+.pdf-scan-page .messages .error {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid rgba(220, 53, 69, 0.35);
+}
+
+.pdf-scan-page .notice {
+    padding: 14px 18px;
+    background: rgba(var(--brand-rgb), 0.12);
+    border: 1px solid rgba(var(--brand-rgb), 0.28);
+    border-radius: 12px;
+    color: var(--text-main);
+    margin-bottom: 20px;
+}
+
+.pdf-scan-page .table-wrap {
+    overflow-x: auto;
+}
+
+.pdf-scan-page .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-body);
+}
+
+.pdf-scan-page .data-table th,
+.pdf-scan-page .data-table td {
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.pdf-scan-page .data-table th {
+    color: var(--text-muted);
+    font-size: var(--font-size-meta);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: var(--font-weight-semibold);
+}
+
+.pdf-scan-page .data-table .col-check {
+    width: 44px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.pdf-scan-page .data-table .check-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.pdf-scan-page .data-table input[type="checkbox"] {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border: 2px solid var(--border-soft);
+    border-radius: 4px;
+    background: var(--bg-surface);
+    cursor: pointer;
+    vertical-align: middle;
+    position: relative;
+}
+
+.pdf-scan-page .data-table input[type="checkbox"]:checked,
+.pdf-scan-page .data-table input[type="checkbox"]:indeterminate {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.pdf-scan-page .data-table input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.pdf-scan-page .data-table input[type="checkbox"]:indeterminate::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 6px;
+    height: 2px;
+    background: #fff;
+    border: none;
+    transform: none;
+}
+
+.pdf-scan-page .data-table tbody tr:hover {
+    background: var(--surface-brand-hover);
+}
+
+.pdf-scan-page .data-table a {
+    color: var(--accent);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+}
+
+.pdf-scan-page .data-table a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.pdf-scan-page .job-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pdf-scan-page .job-dl a + a {
+    margin-left: 10px;
+}
+
+.pdf-scan-page .job-dl:not(:has(a:not([hidden])))::before {
+    content: "—";
+    color: var(--text-muted);
+}
+
+.pdf-scan-page .btn-icon {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    line-height: 1;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    cursor: pointer;
+    background: var(--bg-surface);
+    color: var(--text-main);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.pdf-scan-page .btn-icon--sm {
+    width: 32px;
+    height: 32px;
+    font-size: 1rem;
+    border-radius: 10px;
+}
+
+.pdf-scan-page .btn-icon:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+}
+
+.pdf-scan-page .btn-icon:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.pdf-scan-page .btn-icon[hidden] {
+    display: none !important;
+}
+
+.pdf-scan-page .status-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    min-width: 7.25rem;
+    min-height: 32px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 12px;
+    font-size: var(--font-size-tiny);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    z-index: 0;
+}
+
+.pdf-scan-page .status-chip.badge-running::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--pct, 0) * 1%);
+    background: rgba(251, 191, 36, 0.38);
+    z-index: -1;
+}
+
+.pdf-scan-page .badge {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: var(--font-size-tiny);
+    font-weight: var(--font-weight-semibold);
+}
+
+.pdf-scan-page .badge-queued {
+    background: rgba(var(--brand-rgb), 0.18);
+    color: var(--brand-light);
+}
+
+.pdf-scan-page .badge-running {
+    background: rgba(202, 138, 4, 0.18);
+    color: #fbbf24;
+}
+
+.pdf-scan-page .badge-done {
+    background: rgba(40, 167, 69, 0.18);
+    color: var(--success);
+}
+
+.pdf-scan-page .badge-failed {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.pdf-scan-page .badge-cancelled {
+    background: rgba(234, 179, 8, 0.2);
+    color: #eab308;
+}
+
+.pdf-scan-page .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--text-muted);
+}
+
+.pdf-scan-page .empty-state a {
+    color: var(--accent);
+    font-weight: var(--font-weight-semibold);
+}
+
+.pdf-scan-page .detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.pdf-scan-page .detail-item dt {
+    font-size: var(--font-size-tiny);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.pdf-scan-page .detail-item dd {
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-main);
+}
+
+.pdf-scan-page .log-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.85rem;
+    padding: 16px;
+    border-radius: 12px;
+    min-height: 120px;
+    white-space: pre;
+    overflow-x: auto;
+    border: 1px solid var(--border-soft);
+}
+
+html[data-theme="light"] .pdf-scan-page .log-box {
+    background: #e8eef6;
+    color: #1e293b;
+}
+
+.pdf-scan-page .section-title {
+    font-size: var(--font-size-card);
+    font-weight: var(--font-weight-semibold);
+    margin: 24px 0 12px;
+    color: var(--text-main);
+}
+
+.pdf-scan-page .form-panel {
+    max-width: 720px;
+}
+
+.pdf-scan-page .standard-form .form-field {
+    margin-bottom: 22px;
+}
+
+.pdf-scan-page .standard-form .form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-main);
+    font-weight: var(--font-weight-semibold);
+}
+
+.pdf-scan-page .standard-form .form-help {
+    display: block;
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: var(--font-size-meta);
+}
+
+.pdf-scan-page .file-drop {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 2px dashed var(--border-soft);
+    border-radius: 12px;
+    background: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+    cursor: pointer;
+}
+
+.pdf-scan-page .file-drop:hover,
+.pdf-scan-page .file-drop.is-drag {
+    border-color: var(--accent);
+    border-style: solid;
+    background: var(--surface-brand-hover);
+}
+
+.pdf-scan-page .file-drop:focus-within {
+    box-shadow: 0 0 0 3px var(--focus-ring-brand);
+}
+
+.pdf-scan-page .file-drop input[type="file"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+}
+
+.pdf-scan-page .file-drop__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--gradient-brand);
+    color: #fff;
+    font-weight: var(--font-weight-semibold);
+    pointer-events: none;
+}
+
+.pdf-scan-page .file-drop__hint {
+    color: var(--text-muted);
+    font-size: var(--font-size-meta);
+    flex: 1 1 12rem;
+}
+
+.pdf-scan-page .source-panel {
+    margin-top: 12px;
+}
+
+.pdf-scan-page .source-panel[hidden] {
+    display: none !important;
+}
+
+.pdf-scan-page form:has(#source-mode input[value="share"]:checked) #source-upload {
+    display: none !important;
+}
+
+.pdf-scan-page form:has(#source-mode input[value="share"]:checked) #source-share {
+    display: block !important;
+}
+
+.pdf-scan-page .standard-form .form-errors,
+.pdf-scan-page .standard-form .errorlist {
+    color: var(--danger);
+    margin-top: 6px;
+    font-size: var(--font-size-meta);
+}
+
+.pdf-scan-page .standard-form input[type="text"],
+.pdf-scan-page .standard-form select,
+.pdf-scan-page .standard-form textarea {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 14px;
+    background: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+    border: 2px solid var(--border-soft);
+    border-radius: 12px;
+    color: var(--text-main);
+    box-sizing: border-box;
+}
+
+.pdf-scan-page .standard-form textarea.paths-box {
+    min-height: 140px;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    resize: vertical;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-soft) var(--bg-surface-alt);
+}
+
+.pdf-scan-page .standard-form textarea.paths-box::-webkit-scrollbar {
+    width: 10px;
+}
+
+.pdf-scan-page .standard-form textarea.paths-box::-webkit-scrollbar-track {
+    background: var(--bg-surface-alt);
+    border-radius: 8px;
+}
+
+.pdf-scan-page .standard-form textarea.paths-box::-webkit-scrollbar-thumb {
+    background: var(--border-soft);
+    border-radius: 8px;
+}
+
+.pdf-scan-page .standard-form textarea.paths-box::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+.pdf-scan-page .standard-form input[type="text"]:focus,
+.pdf-scan-page .standard-form select:focus,
+.pdf-scan-page .standard-form textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring-brand);
+}
+
+.pdf-scan-page .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pdf-scan-page .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: var(--font-weight-regular);
+    color: var(--text-main);
+    cursor: pointer;
+}
+
+.pdf-scan-page .radio-group input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    border: 2px solid var(--border-soft);
+    border-radius: 50%;
+    background: var(--bg-surface-alt);
+    cursor: pointer;
+    outline: none;
+    box-shadow: none;
+}
+
+.pdf-scan-page .radio-group input[type="radio"]:checked {
+    border-color: var(--accent);
+    background-color: var(--bg-surface-alt);
+    background-image: radial-gradient(circle, var(--accent) 40%, transparent 42%);
+}
+
+.pdf-scan-page .radio-group input[type="radio"]:focus,
+.pdf-scan-page .radio-group input[type="radio"]:focus-visible,
+.pdf-scan-page .radio-group input[type="radio"]:active {
+    outline: none;
+    box-shadow: none;
+}
+
+.pdf-scan-page .radio-group--pills {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pdf-scan-page .radio-group--pills label {
+    flex: 1 1 0;
+    min-width: 7.5rem;
+    justify-content: center;
+    padding: 12px 14px;
+    border: 2px solid var(--border-soft);
+    border-radius: 12px;
+    background: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+    font-weight: var(--font-weight-semibold);
+}
+
+.pdf-scan-page .radio-group--pills label:hover {
+    border-color: var(--accent);
+}
+
+.pdf-scan-page .radio-group--pills label:focus-within {
+    box-shadow: 0 0 0 3px var(--focus-ring-brand);
+}
+
+.pdf-scan-page .radio-group--pills label:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--surface-brand-hover);
+    color: var(--accent);
+}
+
+.pdf-scan-page .radio-group--pills input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.pdf-scan-page .form-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+.pdf-scan-page .jobs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.pdf-scan-page .jobs-head .section-title {
+    margin: 0;
+}
+
+.pdf-scan-page .job-table-actions {
+    margin-top: 12px;
+}
+
+.pdf-scan-page .form-message--error {
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    background: linear-gradient(135deg, #e35d6a, var(--danger));
+    color: white;
+    font-weight: var(--font-weight-medium);
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.pdf-scan-page .progress-bar-wrap {
+    margin: 8px 0 20px;
+}
+
+.pdf-scan-page .progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--bg-surface-alt);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+}
+
+.pdf-scan-page .progress-bar__fill {
+    height: 100%;
+    background: var(--gradient-brand);
+    transition: width 0.4s ease;
+}
+
+.pdf-scan-page code {
+    background: var(--bg-surface-alt);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.nav-link--active {
+    color: var(--accent) !important;
+}
+
+.nav-link--active::after {
+    width: 80% !important;
+    opacity: 1 !important;
+}
+
+.nav-login-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.nav-login-form .form-input {
+    width: 140px;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.2));
+    background: var(--bg-surface-alt, rgba(0, 0, 0, 0.2));
+    color: var(--text-main, #fff);
+    font-size: 14px;
+}
+
+.nav-login-remember {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-main, #fff);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.pdf-scan-page .tag-line {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 0;
+}
+
+.pdf-scan-page .standard-form .tag-line input[type="text"] {
+    width: auto;
+    flex: 1 1 12rem;
+    min-width: 0;
+    min-height: 44px;
+}
+
+.pdf-scan-page .tag-line .action-btn {
+    flex: 0 0 auto;
+}
+
+.pdf-scan-page #tag-drop {
+    margin-top: 10px;
+}
+
+.pdf-scan-page .tag-check-panel-wrap {
+    max-width: 780px;
+    padding: 28px 32px 32px;
+}
+
+.pdf-scan-page .tag-check-panel-wrap #tag-check-mode.radio-group--pills {
+    gap: 12px;
+}
+
+.pdf-scan-page .tag-check-lead {
+    margin: 0 0 24px;
+    color: var(--text-muted);
+    font-size: var(--font-size-meta);
+    line-height: 1.5;
+}
+
+.pdf-scan-page .tag-check-lead strong {
+    color: var(--text-main);
+    font-weight: var(--font-weight-semibold);
+}
+
+.pdf-scan-page .tag-check-panel-wrap #tag-check-mode {
+    margin-bottom: 6px;
+}
+
+.pdf-scan-page .tag-check-panel {
+    margin-top: 22px;
+}
+
+.pdf-scan-page .tag-check-panel[hidden] {
+    display: none;
+}
+
+.pdf-scan-page .tag-check-panel > .form-help {
+    margin: 0 0 16px;
+    line-height: 1.45;
+}
+
+.pdf-scan-page .tag-check-panel .file-drop {
+    padding: 22px 24px;
+    margin-top: 0;
+}
+
+.pdf-scan-page .tag-check-file-actions {
+    margin-top: 24px;
+    margin-bottom: 0;
+}
+
+.pdf-scan-page .tag-check-result-block {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.pdf-scan-page .tag-check-clear {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.pdf-scan-page .tag-check-results {
+    margin-top: 28px;
+    padding: 28px 32px 32px;
+}
+
+.pdf-scan-page .tag-check-panel-wrap .check-card {
+    padding: 22px 24px;
+}
+
+.pdf-scan-page .tag-check-panel-wrap .check-card__top {
+    margin-bottom: 18px;
+}
+
+.pdf-scan-page .tag-check-panel-wrap .check-meta {
+    gap: 12px 20px;
+}
+
+.pdf-scan-page .check-card {
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 18px 20px;
+}
+
+.pdf-scan-page .check-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.pdf-scan-page .check-card__tag {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.05rem;
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+}
+
+.pdf-scan-page .check-meta {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 10px 16px;
+    margin: 0;
+}
+
+.pdf-scan-page .check-meta dt {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--font-size-meta);
+}
+
+.pdf-scan-page .check-meta dd {
+    margin: 0;
+}
+
+.pdf-scan-page .err-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.pdf-scan-page .check-summary {
+    margin: 0 0 14px;
+    color: var(--text-muted);
+}
+
+.pdf-scan-page .tag-mono {
+    font-family: Consolas, "Courier New", monospace;
+    overflow-wrap: anywhere;
+}
+
+.pdf-scan-page .err-cell {
+    max-width: 28rem;
+    white-space: normal;
+}
+
+@media (max-width: 720px) {
+    .pdf-scan-page .tag-line {
+        flex-wrap: wrap;
+    }
+
+    .pdf-scan-page .standard-form .tag-line input[type="text"] {
+        flex: 1 1 100%;
+    }
+
+    .pdf-scan-page .check-meta {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .pdf-scan-page .check-meta dd {
+        margin-bottom: 8px;
+    }
+}

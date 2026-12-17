@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Панель преподавателя{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/teacherPanelStyle.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'main/css/knowledgeStyle/knowledgeDetailStyle.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'main/css/knowledgeStyle/knowledgeListStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout teacher-panel-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <!-- Верх страницы -->
+            <div class="teacher-panel-head">
+                <h1 class="panel-title font-heading-lg">Панель преподавателя</h1>
+            </div>
+
+            <!-- Профиль преподавателя -->
+            <section class="teacher-profile-panel app-panel">
+                <div class="teacher-profile-main">
+                    <div class="teacher-profile-content">
+                        <h2 class="box-title font-heading-md teacher-role-title">Преподаватель</h2>
+                        <div class="teacher-name-block">
+                            <h2 class="teacher-fullname">{{ request.user.last_name }} {{ request.user.first_name }}</h2>
+                            {% if request.user.patronymic %}
+                            <div class="teacher-patronymic">{{ request.user.patronymic }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="teacher-photo">
+                        <div class="teacher-avatar-large">
+                            {% if request.user.photo %}
+                            <img src="{{ request.user.photo.url }}" alt="{{ request.user.get_full_name_display }}" class="teacher-avatar-image">
+                            {% else %}
+                            <div class="teacher-initials-large">{{ request.user.get_initials }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="teacher-contact-section">
+                    <h2 class="box-title font-heading-md">Контактная информация</h2>
+                    <div class="contact-chips">
+                        <div class="contact-chip app-subpanel"><span class="chip-icon">📧</span><span>{{ request.user.email }}</span></div>
+                        {% if request.user.phone %}
+                        <div class="contact-chip app-subpanel"><span class="chip-icon">📞</span><span>{{ request.user.phone }}</span></div>
+                        {% endif %}
+                        {% if request.user.department %}
+                        <div class="contact-chip app-subpanel"><span class="chip-icon">🏢</span><span>{{ request.user.department }}</span></div>
+                        {% endif %}
+                        {% if request.user.position %}
+                        <div class="contact-chip app-subpanel"><span class="chip-icon">👔</span><span>{{ request.user.position }}</span></div>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Сообщения -->
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                <div class="message {% if message.tags == 'success' %}message-success{% else %}message-error{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Разделы -->
+            <div class="teacher-panel-section">
+                <h2 class="panel-title font-heading-lg">Разделы</h2>
+            </div>
+
+            <!-- Вкладки -->
+            <div class="tabs">
+                <button type="button" class="tab-btn active" data-tab="dashboard">📊 Обзор</button>
+                <button type="button" class="tab-btn" data-tab="courses">📚 Мои курсы</button>
+                <button type="button" class="tab-btn" data-tab="students">👨‍🎓 Мои студенты</button>
+                <button type="button" class="tab-btn" data-tab="knowledge">📁 База знаний</button>
+            </div>
+
+            <!-- Вкладка Обзор -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card app-panel">
+                        <div class="stat-icon stat-icon--primary">📚</div>
+                        <div class="stat-info">
+                            <h3>{{ courses_count }}</h3>
+                            <p>Мои курсы</p>
+                        </div>
+                    </div>
+                    <div class="stat-card app-panel">
+                        <div class="stat-icon stat-icon--success">👨‍🎓</div>
+                        <div class="stat-info">
+                            <h3>{{ students_count }}</h3>
+                            <p>Мои студенты</p>
+                        </div>
+                    </div>
+                    <div class="stat-card app-panel">
+                        <div class="stat-icon stat-icon--danger">📁</div>
+                        <div class="stat-info">
+                            <h3>{{ my_materials_count }}</h3>
+                            <p>Мои материалы</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="teacher-panel-section">
+                    <h2 class="panel-title font-heading-lg">Последние материалы</h2>
+                </div>
+                {% if recent_knowledge %}
+                <section class="section-card app-panel">
+                    <div class="knowledge-list">
+                        {% for item in recent_knowledge %}
+                        <article class="knowledge-item app-subpanel app-subpanel--hover">
+                            <div class="knowledge-icon">
+                                {% if item.file_type == 'pdf' %}📄
+                                {% elif item.file_type == 'doc' %}📝
+                                {% elif item.file_type == 'video' %}🎬
+                                {% elif item.file_type == 'image' %}🖼️
+                                {% elif item.file_type == 'presentation' %}📊
+                                {% else %}📎{% endif %}
+                            </div>
+                            <div class="knowledge-info">
+                                <h4>{{ item.title }}</h4>
+                                <p class="knowledge-meta">{{ item.category.name|default:"Без категории" }} • {{ item.created_at|date:"d.m.Y" }}</p>
+                            </div>
+                            <div class="knowledge-actions">
+                                {% if item.author == request.user or request.user.is_admin %}
+                                <a href="{% url 'knowledge_edit' item.pk %}" class="small-btn small-btn--primary">Изменить</a>
+                                <button type="button" class="small-btn small-btn--danger" onclick="openKnowledgeDeleteModal({{ item.pk }}, '{{ item.title|escapejs }}')">Удалить</button>
+                                {% endif %}
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endif %}
+            </div>
+
+            <!-- Вкладка Мои курсы -->
+            <div id="courses-tab" class="tab-content">
+                <section class="section-card app-panel">
+                    <div class="section-header">
+                        <h2 class="box-title font-heading-md">Мои курсы</h2>
+                        <a href="{% url 'course_create' %}" class="action-btn action-btn--primary">+ Создать курс</a>
+                    </div>
+                    {% if my_courses %}
+                    <div class="courses-grid">
+                        {% for course in my_courses %}
+                        <article class="course-card app-subpanel app-subpanel--hover">
+                            {% if course.cover_image %}
+                            <div class="course-card__media"><img src="{{ course.cover_image.url }}" alt="{{ course.title }}" class="course-card__image"></div>
+                            {% else %}
+                            <div class="course-card__media course-card__media--placeholder"><span class="course-card__placeholder-icon">📚</span></div>
+                            {% endif %}
+                            <div class="course-card__body">
+                                <div class="course-card__header">
+                                    <h3 class="course-card__title font-heading-md">{{ course.title }}</h3>
+                                    <span class="course-card__badge">{{ course.get_level_display }}</span>
+                                </div>
+                                <p class="course-card__description">{{ course.short_description|default:course.description|truncatewords:20 }}</p>
+                                <div class="course-card__meta">
+                                    <div class="course-card__meta-row"><span class="course-card__meta-label">Категория</span><span class="course-card__meta-value">{{ course.category }}</span></div>
+                                    <div class="course-card__meta-row"><span class="course-card__meta-label">Студентов на курсе</span><span class="course-card__meta-value">{{ course.students_count }}</span></div>
+                                </div>
+                                <div class="course-card__footer">
+                                    <span class="course-card__date">📅 {{ course.created_at|date:"d.m.Y" }}</span>
+                                    <a href="{% url 'course_detail' course.pk %}" class="action-btn action-btn--primary">Управлять</a>
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state app-subpanel">
+                        <div class="empty-emoji">📚</div>
+                        <h3>У вас пока нет курсов</h3>
+                        <p>Создайте свой первый курс прямо сейчас!</p>
+                        <a href="{% url 'course_create' %}" class="action-btn action-btn--primary">+ Создать курс</a>
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+
+            <!-- Вкладка Студенты -->
+            <div id="students-tab" class="tab-content">
+                <section class="section-card app-panel">
+                    <div class="section-header section-header--single"><h2 class="box-title font-heading-md">Мои студенты</h2></div>
+                    {% if my_students %}
+                    <div class="students-list">
+                        {% for student in my_students %}
+                        <article class="student-card app-subpanel app-subpanel--hover">
+                            <div class="student-avatar">
+                                {% if student.photo %}
+                                <img src="{{ student.photo.url }}" alt="{{ student.get_full_name_display }}" class="student-avatar-image">
+                                {% else %}
+                                {{ student.get_initials }}
+                                {% endif %}
+                            </div>
+                            <div class="student-info">
+                                <h4>{{ student.get_full_name_display }}</h4>
+                                <p class="student-email">{{ student.email }}</p>
+                                <div class="student-details">
+                                    <span>Отдел: {{ student.department|default:"Не указан" }}</span>
+                                    <span>Должность: {{ student.position|default:"Не указана" }}</span>
+                                </div>
+                            </div>
+                            <div class="student-stats app-subpanel">
+                                <div class="student-courses-count">{{ student.enrollments_count }}</div>
+                                <div class="student-courses-label">курсов</div>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state app-subpanel">
+                        <div class="empty-emoji">👨‍🎓</div>
+                        <h3>У вас пока нет студентов</h3>
+                        <p>Студенты появятся здесь после записи на ваши курсы</p>
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+
+            <!-- Вкладка База знаний -->
+            <div id="knowledge-tab" class="tab-content">
+                <section class="section-card app-panel">
+                    <div class="section-header">
+                        <h2 class="box-title font-heading-md">База знаний</h2>
+                        <div class="header-actions">
+                            <a href="{% url 'folder_create' %}" class="action-btn action-btn--secondary">+ Папка</a>
+                            <a href="{% url 'knowledge_create' %}" class="action-btn action-btn--success">+ Материал</a>
+                        </div>
+                    </div>
+
+                   <!-- Панель фильтров (минималистичная) -->
+                    <div class="knowledge-filter-bar">
+                        <button class="filter-chip filter-chip--active" data-filter="mine" id="filter-mine">Мои материалы</button>
+                        <button class="filter-chip" data-filter="all" id="filter-all">Все материалы</button>
+                    </div>
+
+                    <div class="search-box app-subpanel">
+                        <input type="text" placeholder="Поиск материалов..." class="search-input" value="{{ search_query|default:'' }}">
+                    </div>
+
+                    <!-- Контейнер для материалов (обновляется через AJAX) -->
+                    <div id="knowledge-items-container">
+                        {% include "main/knowledge/teacher_panel_knowledge_items.html" with knowledge_items=knowledge_items filter_param=filter_param %}
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления материала -->
+<div class="modal" id="deleteKnowledgeModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Удаление материала</h3>
+            <button type="button" class="modal-close" onclick="closeKnowledgeDeleteModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <p>Вы уверены, что хотите удалить материал <strong id="deleteKnowledgeTitle"></strong>?</p>
+            <div class="trash-animation-container">
+                <div class="paper" id="paperToDelete">📄</div>
+                <div class="trash-bin">🗑️</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeKnowledgeDeleteModal()">Отмена</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteKnowledgeBtn">Удалить</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/teacherPanelScript.js' %}"></script>
+{% endblock %}

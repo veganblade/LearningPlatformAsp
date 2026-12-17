@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Новое правило ClashScan{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'clash_scan/css/clashScanStyle.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="layout clash-scan-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="page-head">
+                <h1 class="panel-title font-heading-md">Новое правило фильтрации</h1>
+                <div class="page-actions">
+                    <a href="{% url 'clash_scan:rules_list' %}" class="action-btn action-btn--secondary">← К правилам</a>
+                </div>
+            </div>
+
+            <div class="app-panel form-panel">
+                <form method="post" class="standard-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="form-message--error">
+                        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="form-field">
+                        <label class="form-label" for="{{ form.name.id_for_label }}">Название правила</label>
+                        {{ form.name }}
+                        <span class="form-help">Произвольное название, например «SS-KM × CI-AR».</span>
+                        {{ form.name.errors }}
+                    </div>
+
+                    <div class="rule-row">
+                        <div class="form-field rule-row__col">
+                            <label class="form-label" for="{{ form.disc1_contains.id_for_label }}">Элемент 1 содержит</label>
+                            {{ form.disc1_contains }}
+                            <span class="form-help">Подстрока в пути элемента 1, например <code>SS-KM</code>. Пусто — любой.</span>
+                            {{ form.disc1_contains.errors }}
+                        </div>
+                        <div class="form-field rule-row__col">
+                            <label class="form-label" for="{{ form.disc2_contains.id_for_label }}">Элемент 2 содержит</label>
+                            {{ form.disc2_contains }}
+                            <span class="form-help">Подстрока в пути элемента 2, например <code>CI-AR</code>. Пусто — любой.</span>
+                            {{ form.disc2_contains.errors }}
+                        </div>
+                    </div>
+
+                    <div class="rule-row">
+                        <div class="form-field rule-row__col">
+                            <label class="form-label" for="{{ form.condition.id_for_label }}">Условие</label>
+                            {{ form.condition }}
+                            {{ form.condition.errors }}
+                        </div>
+                        <div class="form-field rule-row__col">
+                            <label class="form-label" for="{{ form.tolerance_mm.id_for_label }}">Допуск (мм)</label>
+                            {{ form.tolerance_mm }}
+                            <span class="form-help">Заполняется только для условий «≤» и «>».</span>
+                            {{ form.tolerance_mm.errors }}
+                        </div>
+                    </div>
+
+                    <div class="rule-row">
+                        <div class="form-field rule-row__col">
+                            <label class="form-label" for="{{ form.action.id_for_label }}">Действие</label>
+                            {{ form.action }}
+                            {{ form.action.errors }}
+                        </div>
+                        <div class="form-field rule-row__col">
+                            <label class="form-label" for="{{ form.priority.id_for_label }}">Приоритет (1/2/3)</label>
+                            {{ form.priority }}
+                            <span class="form-help">1 — критично, 3 — второстепенно.</span>
+                            {{ form.priority.errors }}
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label class="form-label checkbox-label">
+                            {{ form.is_active }} <span>Включить правило</span>
+                        </label>
+                        {{ form.is_active.errors }}
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="action-btn action-btn--primary">Сохранить</button>
+                        <a href="{% url 'clash_scan:rules_list' %}" class="action-btn action-btn--secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="app-panel info-panel">
+                <h3 class="section-title">Как работает</h3>
+                <ul class="rules-help">
+                    <li><strong>Элемент 1 содержит</strong> / <strong>Элемент 2 содержит</strong> — подстрока ищется в пути элемента (без учёта регистра). Например, <code>SS-KM</code> найдёт все металлоконструкции, <code>CI-AR</code> — архитектуру.</li>
+                    <li><strong>Всегда</strong> + <strong>Скрыть</strong> — аналог «X» в матрице: коллизия между этими дисциплинами никогда не показывается.</li>
+                    <li><strong>Расстояние ≤ X</strong> + <strong>Скрыть</strong> — скрывает коллизию, если модуль расстояния меньше или равен X мм (типичная ситуация для технологических допусков).</li>
+                    <li><strong>Расстояние &gt; X</strong> + <strong>Скрыть</strong> — скрывает, если пересечение больше X мм.</li>
+                    <li><strong>Оставить</strong> — перебивает другие правила, если коллизия уже была скрыта менее важным правилом.</li>
+                    <li><strong>Приоритет</strong> — правила с меньшим числом применяются первыми.</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

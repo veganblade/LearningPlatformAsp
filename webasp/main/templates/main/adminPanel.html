@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Админ-панель{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/adminPanelStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout admin-page">
+    <div class="content-area">
+        <div class="content-section">
+            <div class="admin-panel-page">
+
+                <div class="admin-header">
+                    <h1 class="admin-page-title font-heading-lg">
+                        Административная панель
+                        <span class="admin-title-icon">📊</span>
+                    </h1>
+                </div>
+
+                <div class="admin-stats-grid">
+                    <div class="admin-stat-card app-panel">
+                        <div class="admin-stat-icon">👥</div>
+                        <div class="admin-stat-content">
+                            <h3 class="admin-stat-value">{{ stats.total_users }}</h3>
+                            <p class="admin-stat-label">Всего пользователей</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-stat-card app-panel">
+                        <div class="admin-stat-icon">👨‍🏫</div>
+                        <div class="admin-stat-content">
+                            <h3 class="admin-stat-value">{{ stats.teachers }}</h3>
+                            <p class="admin-stat-label">Преподавателей</p>
+                        </div>
+                    </div>
+
+                    <div class="admin-stat-card app-panel">
+                        <div class="admin-stat-icon">👨‍🎓</div>
+                        <div class="admin-stat-content">
+                            <h3 class="admin-stat-value">{{ stats.students }}</h3>
+                            <p class="admin-stat-label">Студентов</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-users-section app-panel">
+                    <div class="admin-users-header">
+                        <h2 class="admin-section-title font-heading-md">Все пользователи</h2>
+                    </div>
+
+                    <div class="admin-table-wrap">
+                        <table class="admin-users-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Имя</th>
+                                    <th>Email</th>
+                                    <th>Роль</th>
+                                    <th>Статус</th>
+                                    <th>Последняя активность</th>
+                                    <th>Дата регистрации</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in users %}
+                                <tr data-user-id="{{ user.id }}" data-last-activity="{{ user.last_activity_timestamp }}">
+                                    <td>{{ user.id }}</td>
+                                    <td>{{ user.get_full_name_display }}</td>
+                                    <td>{{ user.email }}</td>
+                                    <td>
+                                        <span class="role-badge role-badge--{{ user.role }}">
+                                            {{ user.get_role_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="online-status {% if user.is_online_flag %}online{% else %}offline{% endif %}" id="status-{{ user.id }}">
+                                            <span class="status-dot"></span>
+                                            {% if user.is_online_flag %}Онлайн{% else %}Офлайн{% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="last-activity-cell" id="activity-{{ user.id }}">
+                                        {{ user.last_activity_formatted }}
+                                    </td>
+                                    <td>{{ user.date_joined|date:"d.m.Y" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="admin-empty-row">Нет пользователей</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/adminScript.js' %}?v=1"></script>
+{% endblock %}

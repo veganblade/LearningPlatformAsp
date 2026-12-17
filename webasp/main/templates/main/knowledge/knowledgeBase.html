@@ -1,0 +1,437 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Курсы - ASP Aqua Learning{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'main/css/knowledgeBaseStyle.css' %}">
+
+<!-- Страница "База знаний ASP Aqua" -->
+<section class="knowledge-base-page">
+    <!-- Шапка страницы -->
+    <div class="knowledge-header">
+        <div class="container">
+            <h1 class="knowledge-title">База знаний ASP Aqua</h1>
+            <!-- Хлебные крошки (навигационная цепочка) -->
+            <nav class="breadcrumbs" id="breadcrumbs">
+                <!-- Путь будет обновляться динамически -->
+            </nav>
+        </div>
+    </div>
+    <!-- Поисковая строка -->
+    <div class="knowledge-search">
+        <div class="container">
+            <div class="search-wrapper">
+                <input type="text" class="knowledge-search-input" id="knowledge-search"
+                    placeholder="Поиск по базе знаний...">
+                <button class="search-button" id="search-button">
+                    <span class="search-icon">🔍</span>
+                    Найти
+                </button>
+            </div>
+            <!-- Результаты поиска -->
+            <div class="search-results" id="search-results">
+                <!-- Результаты будут появляться здесь -->
+            </div>
+        </div>
+    </div>
+    <!-- Уровень 1: Платформы -->
+    <div class="level-container active" id="platforms-level">
+        <div class="container">
+            <div class="level-title">
+                <h2>Выберите платформу</h2>
+                <p class="level-description">Выберите программную платформу для изучения</p>
+            </div>
+            <div class="platform-grid" id="platform-grid">
+                <!-- Платформа AVEVA -->
+                <div class="platform-card" data-platform="aveva">
+                    <div class="platform-icon">🏗️</div>
+                    <h3 class="platform-name">AVEVA</h3>
+                    <p class="platform-description">Программное обеспечение для проектирования и моделирования</p>
+                    <div class="platform-badge">2 раздела</div>
+                </div>
+                <!-- Платформа Navisworks -->
+                <div class="platform-card" data-platform="navisworks">
+                    <div class="platform-icon">📐</div>
+                    <h3 class="platform-name">Navisworks</h3>
+                    <p class="platform-description">Программа для анализа и координации проектов</p>
+                    <div class="platform-badge">В разработке</div>
+                </div>
+                <!-- Платформа TEKLA -->
+                <div class="platform-card" data-platform="tekla">
+                    <div class="platform-icon">🔧</div>
+                    <h3 class="platform-name">TEKLA</h3>
+                    <p class="platform-description">Программное обеспечение для стального моделирования</p>
+                    <div class="platform-badge">В разработке</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Уровень 2: Разделы платформы (DRAW/MODEL) -->
+    <div class="level-container" id="sections-level">
+        <div class="container">
+            <div class="level-title">
+                <h2 id="current-platform-title"></h2>
+                <p class="level-description">Выберите раздел для изучения</p>
+            </div>
+            <div class="section-grid" id="section-grid">
+                <!-- Раздел DRAW -->
+                <div class="section-card" data-section="draw">
+                    <div class="section-icon">✏️</div>
+                    <h3 class="section-name">DRAW</h3>
+                    <p class="section-description">Инструменты и функционал для работы с 2D чертежами</p>
+                    <div class="section-badge">2 подраздела</div>
+                </div>
+                <!-- Раздел MODEL -->
+                <div class="section-card" data-section="model">
+                    <div class="section-icon">🏗️</div>
+                    <h3 class="section-name">MODEL</h3>
+                    <p class="section-description">Инструменты и функционал для 3D моделирования</p>
+                    <div class="section-badge">2 подраздела</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Уровень 3: Подразделы (Инструменты/Функционал) -->
+    <div class="level-container" id="subsections-level">
+        <div class="container">
+            <div class="level-title">
+                <h2 id="current-section-title"></h2>
+                <p class="level-description" id="current-section-description"></p>
+            </div>
+            <div class="subsection-grid" id="subsection-grid">
+                <!-- Инструменты AQUA -->
+                <div class="subsection-card" data-subsection="tools">
+                    <div class="subsection-header">
+                        <div class="subsection-icon">🎨</div>
+                        <div class="subsection-title-content">
+                            <h3 class="subsection-name">Инструменты AQUA</h3>
+                            <span class="subsection-count">15 инструментов</span>
+                        </div>
+                    </div>
+                    <div class="subsection-content">
+                        <p class="subsection-description">
+                            Полный набор инструментов для создания и редактирования чертежей
+                        </p>
+                        <ul class="preview-list">
+                            <li>AQUA Line - инструмент для создания линий</li>
+                            <li>AQUA Circle - создание окружностей и дуг</li>
+                            <li>AQUA Dimension - размерные инструменты</li>
+                            <li class="more-items">И еще 12 инструментов...</li>
+                        </ul>
+                    </div>
+                    <div class="subsection-footer">
+                        <button class="btn-open" data-type="tools">
+                            Открыть инструменты →
+                        </button>
+                    </div>
+                </div>
+                <!-- Основной функционал -->
+                <div class="subsection-card" data-subsection="functions">
+                    <div class="subsection-header">
+                        <div class="subsection-icon">⚙️</div>
+                        <div class="subsection-title-content">
+                            <h3 class="subsection-name">Основной функционал</h3>
+                            <span class="subsection-count">8 основных функций</span>
+                        </div>
+                    </div>
+                    <div class="subsection-content">
+                        <p class="subsection-description">
+                            Основные функции работы с проектами и настройки
+                        </p>
+                        <ul class="preview-list">
+                            <li>Создание нового проекта</li>
+                            <li>Настройки единиц измерения</li>
+                            <li>Параметры точности и привязок</li>
+                            <li class="more-items">И еще 5 функций...</li>
+                        </ul>
+                    </div>
+                    <div class="subsection-footer">
+                        <button class="btn-open" data-type="functions">
+                            Открыть функционал →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Уровень 4: Детальный контент -->
+    <div class="level-container" id="detail-level">
+        <div class="container">
+            <div class="detail-header">
+                <h2 id="detail-title"></h2>
+                <p id="detail-subtitle"></p>
+            </div>
+            <div class="detail-content" id="detail-content">
+                <!-- Контент будет загружаться динамически -->
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Модальное окно для видеоплеера -->
+<div id="video-player-modal" class="video-modal">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <!-- Кнопка закрытия -->
+        <button class="modal-close" id="close-video-modal">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+        </button>
+        <!-- Основной контейнер -->
+        <div class="video-player-main">
+            <!-- Левая часть: видео и основная информация -->
+            <div class="video-player-left">
+                <!-- Видео плеер -->
+                <div class="video-player-container">
+                    <div class="video-wrapper">
+                        <video id="main-video-player" controls>
+                            <source src="" type="video/mp4">
+                            Ваш браузер не поддерживает видео тег.
+                        </video>
+                        <div class="video-player-overlay">
+                            <div class="play-button" id="play-button">
+                                <svg width="100" height="100" viewBox="0 0 24 24" fill="white">
+                                    <path d="M8 5v14l11-7z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Информация под видео -->
+                <div class="video-info-under">
+                    <h1 class="video-title" id="video-player-title">Название видеоурока</h1>
+
+                    <div class="video-description" id="video-description">
+                        <p>Подробное описание видеоурока будет здесь...</p>
+                    </div>
+                    <!-- Теги видео -->
+                    <div class="video-tags" id="video-tags">
+                        <div class="tags-container">
+                            <span class="tag">2D черчение</span>
+                            <span class="tag">Начальный уровень</span>
+                            <span class="tag">Инструменты</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Правая часть: метаданные и материалы -->
+            <div class="video-player-right">
+                <!-- Статистика видео -->
+                <div class="video-stats">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="video-lesson-number">Урок 1 из 15</div>
+                                <div class="stat-label">Номер урока</div>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="video-duration">10:45</div>
+                                <div class="stat-label">Длительность</div>
+                            </div>
+                        </div>
+
+                        <div class="stat-item">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-value" id="video-views">1,234</div>
+                                <div class="stat-label">Просмотров</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Вложенные материалы -->
+                <div class="video-materials">
+                    <div class="materials-header">
+                        <h2>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                <path
+                                    d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
+                            </svg>
+                            Материалы к уроку
+                        </h2>
+                    </div>
+                    <div class="materials-list">
+                        <a href="#" class="material-item">
+                            <div class="material-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z" />
+                                </svg>
+                            </div>
+                            <div class="material-info">
+                                <div class="material-name">Инструкция к уроку.pdf</div>
+                                <div class="material-meta">
+                                    <span class="material-type">PDF документ</span>
+                                    <span class="material-size">2.4 MB</span>
+                                </div>
+                            </div>
+                            <div class="material-download">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                                </svg>
+                            </div>
+                        </a>
+                        <a href="#" class="material-item">
+                            <div class="material-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 4h2v5l-1-.75L9 9V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z" />
+                                </svg>
+                            </div>
+                            <div class="material-info">
+                                <div class="material-name">Шаблон проекта.dwg</div>
+                                <div class="material-meta">
+                                    <span class="material-type">Чертеж AutoCAD</span>
+                                    <span class="material-size">1.8 MB</span>
+                                </div>
+                            </div>
+                            <div class="material-download">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                                </svg>
+                            </div>
+                        </a>
+                        <a href="#" class="material-item">
+                            <div class="material-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
+                                </svg>
+                            </div>
+                            <div class="material-info">
+                                <div class="material-name">Схема работы.jpg</div>
+                                <div class="material-meta">
+                                    <span class="material-type">Изображение</span>
+                                    <span class="material-size">3.1 MB</span>
+                                </div>
+                            </div>
+                            <div class="material-download">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
+                                </svg>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Шаблоны для детального контента -->
+<template id="tools-template">
+    <div class="tools-detail">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <div class="item-icon">📏</div>
+                <div class="item-info">
+                    <h3 class="item-title">AQUA Line</h3>
+                    <p class="item-description">Создание прямых линий с различными типами и стилями. Поддерживает работу
+                        с координатами, углами и длинами.</p>
+                    <div class="item-tags">
+                        <span class="tag">2D</span>
+                        <span class="tag">Основной</span>
+                        <span class="tag">Черчение</span>
+                    </div>
+                </div>
+                <button class="btn-learn" data-tool="aqua-line">Изучить</button>
+            </div>
+
+            <div class="detail-item">
+                <div class="item-icon">⚪</div>
+                <div class="item-info">
+                    <h3 class="item-title">AQUA Circle</h3>
+                    <p class="item-description">Создание окружностей, дуг и эллипсов с заданными параметрами: радиус,
+                        диаметр, точки касания.</p>
+                    <div class="item-tags">
+                        <span class="tag">2D</span>
+                        <span class="tag">Геометрия</span>
+                    </div>
+                </div>
+                <button class="btn-learn" data-tool="aqua-circle">Изучить</button>
+            </div>
+
+            <div class="detail-item">
+                <div class="item-icon">🔢</div>
+                <div class="item-info">
+                    <h3 class="item-title">AQUA Dimension</h3>
+                    <p class="item-description">Автоматическое и ручное проставление размеров на чертежах с поддержкой
+                        различных стандартов.</p>
+                    <div class="item-tags">
+                        <span class="tag">2D</span>
+                        <span class="tag">Размеры</span>
+                        <span class="tag">Аннотации</span>
+                    </div>
+                </div>
+                <button class="btn-learn" data-tool="aqua-dimension">Изучить</button>
+            </div>
+        </div>
+    </div>
+</template>
+<template id="functions-template">
+    <div class="functions-detail">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <div class="item-icon">📄</div>
+                <div class="item-info">
+                    <h3 class="item-title">Создание проекта</h3>
+                    <p class="item-description">Создание нового проекта с выбором шаблона, единиц измерения и основных
+                        параметров работы.</p>
+                    <div class="item-tags">
+                        <span class="tag">Начало работы</span>
+                        <span class="tag">Проект</span>
+                    </div>
+                </div>
+                <button class="btn-learn" data-function="create-project">Изучить</button>
+            </div>
+
+            <div class="detail-item">
+                <div class="item-icon">💾</div>
+                <div class="item-info">
+                    <h3 class="item-title">Сохранение проекта</h3>
+                    <p class="item-description">Сохранение проекта в различных форматах с настройками сжатия,
+                        версионирования и метаданных.</p>
+                    <div class="item-tags">
+                        <span class="tag">Работа с файлами</span>
+                        <span class="tag">Экспорт</span>
+                    </div>
+                </div>
+                <button class="btn-learn" data-function="save-project">Изучить</button>
+            </div>
+
+            <div class="detail-item">
+                <div class="item-icon">⚙️</div>
+                <div class="item-info">
+                    <h3 class="item-title">Настройки проекта</h3>
+                    <p class="item-description">Настройка единиц измерения, точности, привязок и других параметров
+                        работы с проектом.</p>
+                    <div class="item-tags">
+                        <span class="tag">Конфигурация</span>
+                        <span class="tag">Параметры</span>
+                    </div>
+                </div>
+                <button class="btn-learn" data-function="project-settings">Изучить</button>
+            </div>
+        </div>
+    </div>
+</template>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'main/js/knowledgeBaseScript.js' %}"></script>
+{% endblock %}

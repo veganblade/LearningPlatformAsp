@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Курсы - ASP Aqua Learning{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/coursesStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout courses-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <!-- Поиск -->
+            <div class="courses-search">
+                <div class="courses-search__box">
+                    <input type="text" id="course-search" class="courses-search__input" placeholder="Найти курс...">
+                    <button type="button" id="search-button" class="courses-search__button" aria-label="Поиск">
+                        🔍
+                    </button>
+                </div>
+                <div id="search-results" class="courses-search-results"></div>
+            </div>
+
+            <!-- Фильтры -->
+            <div class="courses-filters">
+                <!-- Фильтр по уровню -->
+                <div class="courses-filters__group">
+                    <span class="courses-filters__label">Уровень</span>
+                    <div class="courses-filters__row">
+                        <a href="{% url 'courses' %}" class="filter-chip {% if not selected_level %}is-active{% endif %}">Все</a>
+                        <a href="?level=beginner{% if selected_category %}&category={{ selected_category }}{% endif %}" class="filter-chip {% if selected_level == 'beginner' %}is-active{% endif %}">Начальный</a>
+                        <a href="?level=intermediate{% if selected_category %}&category={{ selected_category }}{% endif %}" class="filter-chip {% if selected_level == 'intermediate' %}is-active{% endif %}">Средний</a>
+                        <a href="?level=advanced{% if selected_category %}&category={{ selected_category }}{% endif %}" class="filter-chip {% if selected_level == 'advanced' %}is-active{% endif %}">Продвинутый</a>
+                    </div>
+                </div>
+
+                <!-- Фильтр по категории -->
+                {% if categories %}
+                <div class="courses-filters__group">
+                    <span class="courses-filters__label">Категории</span>
+                    <div class="courses-filters__row courses-filters__row--wrap">
+                        <a href="{% url 'courses' %}" class="filter-chip {% if not selected_category %}is-active{% endif %}">Все</a>
+                        {% for category in categories %}
+                            {% if category %}
+                                <a href="?category={{ category }}" class="filter-chip {% if selected_category == category %}is-active{% endif %}">{{ category }}</a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Заголовок и количество -->
+            <div class="courses-heading-block">
+                <h1 class="panel-title font-heading-lg">Доступные курсы</h1>
+                <p class="courses-heading-block__description">
+                    Активные курсы для изучения
+                    (<span id="courses-count">{{ total_courses }}</span>)
+                </p>
+            </div>
+
+            <!-- Список курсов -->
+            <div class="courses-list">
+                {% if courses %}
+                <div class="courses-grid" id="courses-grid">
+                    {% for course in courses %}
+                    <article class="course-card app-subpanel app-subpanel--hover" data-course-id="{{ course.pk }}"
+                        data-course-title="{{ course.title }}"
+                        data-course-description="{{ course.short_description|default:course.description }}"
+                        data-course-teacher="{{ course.teacher.get_full_name_display }}"
+                        data-course-level="{{ course.get_level_display }}" data-course-level-key="{{ course.level }}"
+                        data-course-category="{{ course.category }}">
+
+                        <!-- Обложка -->
+                        <div class="course-card__media">
+                            {% if course.cover_image %}
+                                <img src="{{ course.cover_image.url }}" alt="{{ course.title }}" class="course-card__image">
+                            {% else %}
+                                <div class="course-card__media--placeholder">
+                                    <span class="course-card__placeholder-icon">📚</span>
+                                </div>
+                            {% endif %}
+                            <!-- Бейдж "Пройден" – всегда виден, позиционирован внутри обложки -->
+                            {% if user.is_authenticated and user.is_student and course.id in completed_course_ids %}
+                                <span class="course-status-badge">Пройден</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="course-card__body">
+                            <div class="course-card__header">
+                                <h3 class="course-card__title font-heading-md">
+                                    {{ course.title }}
+                                </h3>
+                                <div style="display: flex; gap: 6px; align-items: center; flex-shrink: 0;">
+                                    <span class="course-card__badge">
+                                        {{ course.get_level_display }}
+                                    </span>
+                                    <!-- Старая плашка удалена -->
+                                </div>
+                            </div>
+
+                            <p class="course-card__description">
+                                {{ course.short_description|default:course.description|truncatewords:20 }}
+                            </p>
+
+                            <div class="course-card__meta">
+                                <div class="course-card__meta-row">
+                                    <span class="course-card__meta-label">Категория</span>
+                                    <span class="course-card__meta-value">{{ course.category }}</span>
+                                </div>
+                                <div class="course-card__meta-row">
+                                    <span class="course-card__meta-label">Преподаватель</span>
+                                    <span class="course-card__meta-value">
+                                        {{ course.teacher.get_full_name_display }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="course-card__footer">
+                                <span class="course-card__date">
+                                    📅 {{ course.created_at|date:"d.m.Y" }}
+                                </span>
+
+                                {% if user.is_authenticated %}
+                                {% if user.is_teacher and course.teacher == user %}
+                                <a href="{% url 'course_detail' course.pk %}" class="course-btn course-btn--primary">
+                                    Управлять
+                                </a>
+                                {% elif user.is_student %}
+                                {% if course.id in enrolled_course_ids %}
+                                <a href="{% url 'study_course' course.pk %}" class="course-btn course-btn--primary">
+                                    Открыть
+                                </a>
+                                {% else %}
+                                <button type="button" class="course-btn course-btn--success enroll-button"
+                                    data-course-id="{{ course.pk }}">
+                                    Записаться
+                                </button>
+                                {% endif %}
+                                {% else %}
+                                <a href="#" class="course-btn course-btn--primary">
+                                    Просмотр
+                                </a>
+                                {% endif %}
+                                {% else %}
+                                <a href="{% url 'login' %}?next={% url 'courses' %}"
+                                    class="course-btn course-btn--primary">
+                                    Войти
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div id="no-courses-message" class="courses-empty-state app-subpanel">
+                    <div class="courses-empty-state__icon">📚</div>
+                    <h3 class="courses-empty-state__title font-heading-md">Курсы пока не добавлены</h3>
+                    <p class="courses-empty-state__text">
+                        Преподаватели работают над созданием новых курсов
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно записи на курс -->
+<div id="enroll-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="enroll-course-title" class="font-heading-md">Название курса</h3>
+            <button type="button" class="modal-close" onclick="closeEnrollModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <p id="enroll-course-description" class="courses-modal__description"></p>
+            <div class="courses-modal__info app-subpanel">
+                <div class="courses-modal__info-row">
+                    <span class="courses-modal__info-label">Преподаватель</span>
+                    <span id="enroll-course-teacher" class="courses-modal__info-value"></span>
+                </div>
+                <div class="courses-modal__info-row">
+                    <span class="courses-modal__info-label">Уровень</span>
+                    <span id="enroll-course-level" class="courses-modal__info-value"></span>
+                </div>
+                <div class="courses-modal__info-row">
+                    <span class="courses-modal__info-label">Категория</span>
+                    <span id="enroll-course-category" class="courses-modal__info-value"></span>
+                </div>
+            </div>
+
+            <!-- Блок успешной записи (с анимацией) -->
+            <div id="enroll-success" style="display: none;">
+                <div class="enroll-success-content">
+                    <div class="enroll-success-icon">✅</div>
+                    <h3 class="enroll-success-title">Вы успешно записались на курс!</h3>
+                    <p class="enroll-success-text">Доступ к курсу открыт. Можете начинать обучение.</p>
+                </div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" id="enrollConfirmBtn" class="btn btn-success" onclick="confirmEnrollment()">
+                Подтвердить запись
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="closeEnrollModal()">
+                Отмена
+            </button>
+            <button type="button" id="enrollSuccessCloseBtn" class="btn btn-primary" style="display: none;" onclick="closeEnrollModal()">
+                Закрыть
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/coursesScript.js' %}?v=1"></script>
+{% endblock %}

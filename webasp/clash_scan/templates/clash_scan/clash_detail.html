@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ClashScan #{{ job.pk }}{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'clash_scan/css/clashScanStyle.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="layout clash-scan-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="page-head">
+                <h1 class="panel-title font-heading-md">Отчёт #{{ job.pk }} — {{ job.original_filename }}</h1>
+                <div class="page-actions">
+                    <a href="{% url 'clash_scan:clash_list' %}" class="action-btn action-btn--secondary">К списку</a>
+                    <a href="{% url 'clash_scan:clash_export' job.pk %}" class="action-btn action-btn--secondary">Скачать CSV</a>
+                    <form method="post" action="{% url 'clash_scan:clash_reparse' job.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn action-btn--secondary">Переобработать</button>
+                    </form>
+                    <form method="post" action="{% url 'clash_scan:clash_delete' job.pk %}" class="inline-form" onsubmit="return confirm('Удалить отчёт?');">
+                        {% csrf_token %}
+                        <button type="submit" class="action-btn action-btn--danger">Удалить</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="app-panel info-panel">
+                <div class="info-grid">
+                    <div><span class="info-label">Файл:</span> {{ job.original_filename }}</div>
+                    <div><span class="info-label">Тип:</span> {{ job.get_file_type_display }}</div>
+                    <div><span class="info-label">Тестов:</span> {{ job.total_tests }}</div>
+                    <div><span class="info-label">Всего коллизий:</span> {{ job.total_clashes }}</div>
+                    <div><span class="info-label">Показано:</span> <strong style="color: var(--success);">{{ total_shown }}</strong></div>
+                    <div><span class="info-label">Скрыто правилами:</span> <strong style="color: var(--danger);">{{ total_hidden }}</strong></div>
+                    <div><span class="info-label">Загружен:</span> {{ job.created_at|date:"d.m.Y H:i" }}</div>
+                </div>
+                <div class="filter-toggle-row">
+                    <a href="?{% if show_hidden %}{% else %}show_hidden=1{% endif %}" class="action-btn action-btn--secondary btn-sm">
+                        {% if show_hidden %}✓ Показываются скрытые{% else %}Показать скрытые{% endif %}
+                    </a>
+                </div>
+                {% if job.status == 'failed' %}
+                <div class="form-message--error error-message-block">
+                    {{ job.error_message }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="app-panel progress-panel" id="clashProgressPanel"
+                 data-job-id="{{ job.pk }}"
+                 data-status-url="{% url 'clash_scan:api_job_status' job.pk %}"
+                 data-is-finished="{% if job.status == 'done' or job.status == 'failed' %}true{% else %}false{% endif %}"
+                 {% if job.status == 'done' or job.status == 'failed' %}style="display:none;"{% endif %}>
+                <h3 class="section-title">Обработка отчёта</h3>
+                <div class="clash-progress-bar">
+                    <div class="clash-progress-fill" id="clashProgressFill" style="width: {{ job.progress }}%;"></div>
+                </div>
+                <div class="clash-progress-meta">
+                    <span id="clashProgressPercent">{{ job.progress }}%</span>
+                    <span id="clashProgressStatus">{{ job.get_status_display }}</span>
+                </div>
+            </div>
+
+            {% if rules %}
+            <div class="app-panel filters-panel">
+                <h3 class="section-title">Активные правила</h3>
+                <ul class="rules-list">
+                    {% for r in rules %}
+                    <li>{{ r.name }} — <span class="rule-kind">{{ r.get_condition_display }}</span>{% if r.disc1_contains %}, элемент 1 содержит <code>{{ r.disc1_contains }}</code>{% endif %}{% if r.disc2_contains %}, элемент 2 содержит <code>{{ r.disc2_contains }}</code>{% endif %}{% if r.tolerance_mm %}, допуск {{ r.tolerance_mm }} мм{% endif %}</li>
+                    {% endfor %}
+                </ul>
+                <a href="{% url 'clash_scan:rules_list' %}" class="action-btn action-btn--secondary">Изменить правила</a>
+            </div>
+            {% endif %}
+
+            {% if job.status == 'done' %}
+                {% for group in filtered %}
+                <div class="app-panel test-block">
+                    <h3 class="test-title">{{ group.test.name }} <span class="clash-count">({{ group.clashes|length }})</span></h3>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Превью</th>
+                                    <th>Элемент 1</th>
+                                    <th>Элемент 2</th>
+                                    <th>Расстояние</th>
+                                    <th title="GRS_BORE — Элемент 1">GRS_BORE 1</th>
+                                    <th title="GRS_DESC — Элемент 1">GRS_DESC 1</th>
+                                    <th title="GRS_SEQU — Элемент 1">GRS_SEQU 1</th>
+                                    <th title="GRS_BORE — Элемент 2">GRS_BORE 2</th>
+                                    <th title="GRS_DESC — Элемент 2">GRS_DESC 2</th>
+                                    <th title="GRS_SEQU — Элемент 2">GRS_SEQU 2</th>
+                                    <th>SwitchBack</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for c in group.clashes %}
+                                <tr {% if c.hide_reason_view %}style="opacity: 0.5;"{% endif %}>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td class="cell-image">
+                                        {% if c.image %}
+                                            <img src="{{ c.image_url }}" alt="Превью" class="clash-thumb" data-full="{{ c.image_url }}">
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="cell-item" title="{{ c.item1 }}">{{ c.item1 }}</td>
+                                    <td class="cell-item" title="{{ c.item2 }}">{{ c.item2 }}</td>
+                                    <td>{{ c.distance }}</td>
+                                    <td class="cell-grs" title="{{ c.grs_bore1 }}">{{ c.grs_bore1|default:"—" }}</td>
+                                    <td class="cell-grs cell-grs--wide" title="{{ c.grs_desc1 }}">{{ c.grs_desc1|default:"—" }}</td>
+                                    <td class="cell-grs" title="{{ c.grs_sequ1 }}">{{ c.grs_sequ1|default:"—" }}</td>
+                                    <td class="cell-grs" title="{{ c.grs_bore2 }}">{{ c.grs_bore2|default:"—" }}</td>
+                                    <td class="cell-grs cell-grs--wide" title="{{ c.grs_desc2 }}">{{ c.grs_desc2|default:"—" }}</td>
+                                    <td class="cell-grs" title="{{ c.grs_sequ2 }}">{{ c.grs_sequ2|default:"—" }}</td>
+                                    <td class="cell-switchback">
+                                        {% if c.guid1 or c.guid2 %}
+                                            <button type="button" class="action-btn action-btn--secondary btn-sm copy-guid"
+                                                    data-guid1="{{ c.guid1 }}" data-guid2="{{ c.guid2 }}">
+                                                Скопировать GUID
+                                            </button>
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <p>После применения фильтров коллизий не осталось.</p>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для увеличенного превью -->
+<div id="clashImageModal" class="clash-image-modal" style="display: none;">
+    <div class="clash-image-modal-backdrop"></div>
+    <div class="clash-image-modal-content">
+        <button type="button" class="clash-image-modal-close" aria-label="Закрыть">×</button>
+        <img id="clashImageModalImg" src="" alt="Превью коллизии">
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'clash_scan/js/clashScan.js' %}"></script>
+{% endblock %}

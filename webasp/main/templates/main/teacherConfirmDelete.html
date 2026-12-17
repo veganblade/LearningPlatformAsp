@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/teacherConfirmDeleteStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout teacher-delete-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="delete-page-head">
+                <h1 class="panel-title font-heading-lg">{{ title }}</h1>
+                <a href="{% url 'teacher_panel' %}" class="delete-back-link">
+                    ← Назад к панели преподавателя
+                </a>
+            </div>
+
+            <section class="delete-card app-panel">
+                <div class="delete-card__icon">⚠️</div>
+
+                <h2 class="delete-card__title font-heading-md">Вы уверены?</h2>
+
+                {% if course %}
+                <p class="delete-card__text">
+                    Вы собираетесь удалить курс <strong>«{{ course.title }}»</strong>.
+                    Это действие нельзя отменить.
+                </p>
+                {% elif module %}
+                <p class="delete-card__text">
+                    Вы собираетесь удалить модуль <strong>«{{ module.title }}»</strong>
+                    из курса <strong>«{{ module.course.title }}»</strong>.
+                    Это действие нельзя отменить.
+                </p>
+                {% elif lesson %}
+                <p class="delete-card__text">
+                    Вы собираетесь удалить урок <strong>«{{ lesson.title }}»</strong>
+                    из модуля <strong>«{{ lesson.module.title }}»</strong>.
+                    Это действие нельзя отменить.
+                </p>
+                {% elif knowledge %}
+                <p class="delete-card__text">
+                    Вы собираетесь удалить материал <strong>«{{ knowledge.title }}»</strong>
+                    из базы знаний. Это действие нельзя отменить.
+                </p>
+                {% else %}
+                <p class="delete-card__text">
+                    Вы собираетесь удалить объект. Это действие нельзя отменить.
+                </p>
+                {% endif %}
+
+                <form method="post" class="delete-card__form">
+                    {% csrf_token %}
+                    <div class="delete-card__actions">
+                        <button type="submit" class="action-btn action-btn--danger">
+                            Да, удалить
+                        </button>
+                        <a href="{% url 'teacher_panel' %}" class="action-btn action-btn--secondary">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </section>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

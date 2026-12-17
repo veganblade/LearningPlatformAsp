@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/courseFormStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout course-form-page">
+    <div class="content-area">
+        <div class="content-section">
+            <div class="form-page-head">
+                <h1 class="panel-title font-heading-lg">{{ title }}</h1>
+                <a href="{% url 'news_list' %}" class="form-back-link">← Назад к новостям</a>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="course-form app-panel" style="padding:30px;">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                    <div class="field-error">{{ field.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <button type="submit" class="action-btn action-btn--primary">Сохранить</button>
+                    <a href="{% url 'news_list' %}" class="action-btn action-btn--secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

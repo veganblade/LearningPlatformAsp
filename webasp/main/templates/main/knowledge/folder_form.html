@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/courseFormStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout course-form-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="form-page-head">
+                <h1 class="panel-title font-heading-lg">
+                    {% if folder %}
+                    Редактирование папки
+                    {% else %}
+                    Создание новой папки
+                    {% endif %}
+                </h1>
+                <a href="{% url 'teacher_panel' %}" class="form-back-link">← Назад к панели преподавателя</a>
+            </div>
+
+            <form method="post" class="course-form app-panel" style="padding:30px;">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="form-message form-message--error">
+                    {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.name.id_for_label }}">
+                        Название папки <span class="required-star">*</span>
+                    </label>
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                    <div class="field-error">{{ form.name.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.category.id_for_label }}">
+                        Категория <span class="required-star">*</span>
+                    </label>
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                    <div class="field-error">{{ form.category.errors|join:", " }}</div>
+                    {% endif %}
+                    <div class="help-text">Выберите категорию, в которой будет создана папка</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="id_parent">Родительская папка</label>
+                    <select name="parent" id="id_parent" class="form-input">
+                        <option value="">---------</option>
+                        {% for folder in form.fields.parent.queryset %}
+                        <option value="{{ folder.pk }}" data-category-id="{{ folder.category_id }}" {% if form.parent.value == folder.pk %}selected{% endif %}>
+                            {{ folder.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% if form.parent.errors %}
+                    <div class="field-error">{{ form.parent.errors|join:", " }}</div>
+                    {% endif %}
+                    <div class="help-text">Оставьте пустым для корневой папки в категории</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.description.id_for_label }}">Описание</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                    <div class="field-error">{{ form.description.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-actions" style="margin-top:20px;">
+                    <button type="submit" class="action-btn action-btn--primary">
+                        {% if folder %}Сохранить изменения{% else %}Создать папку{% endif %}
+                    </button>
+                    <a href="{% url 'teacher_panel' %}" class="action-btn action-btn--secondary">Отмена</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const categorySelect = document.getElementById('{{ form.category.id_for_label }}');
+        const parentSelect = document.getElementById('id_parent');
+        if (!categorySelect || !parentSelect) return;
+
+        // Сохраняем все опции (кроме пустой) для последующей фильтрации
+        const allOptions = Array.from(parentSelect.options).slice(1);
+
+        function filterParents() {
+            const categoryId = categorySelect.value;
+            // Очищаем select, оставляем только пустую опцию
+            parentSelect.innerHTML = '<option value="">---------</option>';
+            allOptions.forEach(opt => {
+                const catId = opt.getAttribute('data-category-id');
+                if (catId === categoryId) {
+                    parentSelect.appendChild(opt.cloneNode(true));
+                }
+            });
+        }
+
+        categorySelect.addEventListener('change', filterParents);
+        // При загрузке применяем фильтр (если категория уже выбрана)
+        filterParents();
+    });
+</script>
+{% endblock %}

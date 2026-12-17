@@ -1,0 +1,494 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title|default:"Создание нового курса" }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/courseFormStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout course-form-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="form-page-head">
+                <h1 class="panel-title font-heading-lg">
+                    {% if course %}
+                    Редактирование курса
+                    {% else %}
+                    Создание нового курса
+                    {% endif %}
+                </h1>
+
+                <a href="{% url 'teacher_panel' %}" class="form-back-link">
+                    ← Назад к панели преподавателя
+                </a>
+            </div>
+
+            <div class="course-form-shell">
+                <div class="course-form-steps" aria-hidden="true">
+                    <div class="course-form-step">
+                        <div class="course-form-step__number">1</div>
+                        <div class="course-form-step__line"></div>
+                        <div class="course-form-step__text">
+                            Заполнить основную информацию о курсе и настроить его внешний вид
+                        </div>
+                    </div>
+
+                    <div class="course-form-step">
+                        <div class="course-form-step__number">2</div>
+                        <div class="course-form-step__line"></div>
+                        <div class="course-form-step__text">
+                            Добавить описание, теги и статус курса
+                        </div>
+                    </div>
+
+                    <div class="course-form-step">
+                        <div class="course-form-step__number">3</div>
+                        <div class="course-form-step__line"></div>
+                        <div class="course-form-step__text">
+                            После заполнения обязательных полей сохранить курс
+                        </div>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" id="courseForm" class="course-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="form-message form-message--error">
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="course-form-grid">
+                        <div class="course-form-column">
+                            <section class="app-panel course-form-panel course-form-panel--compact">
+                                <div class="course-form-panel__head">
+                                    <h2 class="box-title font-heading-md">Основная информация</h2>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="id_title">
+                                        Название курса <span class="required-star">*</span>
+                                    </label>
+                                    <input type="text" name="title" id="id_title"
+                                        value="{{ form.title.value|default:'' }}" class="form-input"
+                                        placeholder="Введите название курса">
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="id_category">
+                                            Категория <span class="required-star">*</span>
+                                        </label>
+                                        <input type="text" name="category" id="id_category"
+                                            value="{{ form.category.value|default:'' }}" class="form-input"
+                                            placeholder="Введите категорию">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="{{ form.level.id_for_label }}">
+                                            Уровень сложности
+                                        </label>
+                                        {{ form.level }}
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="app-panel course-form-panel course-form-panel--tall">
+                                <div class="course-form-panel__head">
+                                    <h2 class="box-title font-heading-md">Описание</h2>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="id_short_description">
+                                        Краткое описание
+                                    </label>
+                                    <textarea name="short_description" id="id_short_description" class="form-textarea"
+                                        placeholder="Введите краткое описание курса...">{{ form.short_description.value|default:'' }}</textarea>
+                                    <div class="help-text">
+                                        Краткое описание для карточки курса (максимум 150 символов)
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="id_description">
+                                        Полное описание <span class="required-star">*</span>
+                                    </label>
+                                    <textarea name="description" id="id_description" class="form-textarea"
+                                        placeholder="Введите полное описание курса...">{{ form.description.value|default:'' }}</textarea>
+                                    <div class="help-text">
+                                        Полное описание курса (максимум 700 символов)
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="course-form-column">
+                            <section class="app-panel course-form-panel course-form-panel--compact">
+                                <div class="course-form-panel__head">
+                                    <h2 class="box-title font-heading-md">Внешний вид</h2>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label">Обложка курса</label>
+
+                                    <div class="custom-file-upload" id="coverUpload">
+                                        <input type="file" name="cover_image" id="id_cover_image"
+                                            class="file-input-hidden"
+                                            accept="image/png, image/jpeg, image/jpg, image/gif, image/webp">
+
+                                        <div class="file-square" id="fileSquare">
+                                            <span class="paperclip-icon">📎</span>
+                                            <img class="image-preview" src="" alt="Preview">
+                                            <div class="remove-image-btn" id="removeImageBtn">✕</div>
+                                        </div>
+
+                                        <span class="file-label" id="fileLabel">Прикрепить файл</span>
+                                    </div>
+
+                                    <div class="help-text">
+                                        Рекомендуемый размер: 1920x1080. Поддерживаются PNG, JPG, JPEG, GIF, WEBP.
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="{{ form.icon.id_for_label }}">
+                                        Иконка курса
+                                    </label>
+                                    {{ form.icon }}
+                                </div>
+                            </section>
+
+                            <section class="app-panel course-form-panel course-form-panel--tall">
+                                <div class="course-form-panel__head">
+                                    <h2 class="box-title font-heading-md">Дополнительная информация</h2>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="tagsInput">Теги</label>
+
+                                    <div class="tags-input-container">
+                                        <div class="tags-list" id="tagsList"></div>
+                                        <input type="text" class="form-input tags-input" id="tagsInput"
+                                            placeholder="Введите тег и нажмите Enter, пробел или запятую...">
+                                    </div>
+
+                                    <input type="hidden" name="tags" id="tagsHidden"
+                                        value="{{ form.tags.value|default:'' }}">
+
+                                    <div class="tags-counter">
+                                        <span id="tagsCount">0</span>/100 символов (без пробелов),
+                                        <span id="tagsCountItems">0</span>/10 тегов
+                                    </div>
+
+                                    <div class="help-text">
+                                        Введите тег и нажмите Enter, пробел или запятую. Теги не должны повторяться.
+                                        Пробелы не считаются.
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label" for="{{ form.status.id_for_label }}">
+                                            Статус
+                                        </label>
+                                        {{ form.status }}
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label" for="id_promo_video">Промо-видео</label>
+                                        <input type="url" name="promo_video" id="id_promo_video"
+                                            value="{{ form.promo_video.value|default:'' }}" class="form-input"
+                                            placeholder="https://youtube.com/...">
+                                        <div class="help-text">Ссылка на YouTube или Vimeo</div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="action-btn action-btn--primary" id="submitBtn">
+                            {% if course %}Сохранить изменения{% else %}Создать курс{% endif %}
+                        </button>
+                        <a href="{% url 'teacher_panel' %}" class="action-btn action-btn--secondary">
+                            Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const submitBtn = document.getElementById('submitBtn');
+        const titleInput = document.getElementById('id_title');
+        const categoryInput = document.getElementById('id_category');
+        const descInput = document.getElementById('id_description');
+
+        function updateSubmitButton() {
+            const titleFilled = titleInput.value.trim() !== '';
+            const categoryFilled = categoryInput.value.trim() !== '';
+            const descFilled = descInput.value.trim() !== '';
+            const visibleWarnings = document.querySelectorAll('.warning-popup.visible').length === 0;
+
+            submitBtn.disabled = !(titleFilled && categoryFilled && descFilled && visibleWarnings);
+        }
+
+        class FieldWarning {
+            constructor(inputElement, maxLength, message, required = false) {
+                this.input = inputElement;
+                this.maxLength = maxLength;
+                this.message = message;
+                this.required = required;
+                this.touched = false;
+
+                this.warning = document.createElement('div');
+                this.warning.className = 'warning-popup';
+                this.input.parentNode.style.position = 'relative';
+                this.input.parentNode.appendChild(this.warning);
+
+                this.input.addEventListener('focus', () => { this.touched = true; });
+                this.input.addEventListener('blur', this.update.bind(this));
+                this.input.addEventListener('input', this.update.bind(this));
+
+                this.update(true);
+            }
+
+            update(initial = false) {
+                const val = this.input.value;
+
+                if (this.required && val.trim() === '' && this.touched) {
+                    this.warning.textContent = '❌ Поле обязательно для заполнения';
+                    this.warning.classList.add('visible');
+                } else if (val.length > this.maxLength) {
+                    this.warning.textContent = '❌ ' + this.message;
+                    this.warning.classList.add('visible');
+                } else {
+                    this.warning.classList.remove('visible');
+                }
+                updateSubmitButton();
+            }
+        }
+
+        new FieldWarning(titleInput, 55, 'Название курса не может быть длиннее 55 символов', true);
+        new FieldWarning(categoryInput, 17, 'Категория не может быть длиннее 17 символов', true);
+        new FieldWarning(document.getElementById('id_short_description'), 150, 'Краткое описание не может быть длиннее 150 символов', false);
+        new FieldWarning(descInput, 700, 'Полное описание не может быть длиннее 700 символов', true);
+
+        titleInput.addEventListener('input', updateSubmitButton);
+        categoryInput.addEventListener('input', updateSubmitButton);
+        descInput.addEventListener('input', updateSubmitButton);
+
+        const fileInput = document.getElementById('id_cover_image');
+        const fileSquare = document.getElementById('fileSquare');
+        const previewImage = fileSquare.querySelector('.image-preview');
+        const removeBtn = document.getElementById('removeImageBtn');
+        const fileLabel = document.getElementById('fileLabel');
+
+        fileSquare.addEventListener('click', (e) => {
+            if (e.target === removeBtn) return;
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'];
+            if (!validTypes.includes(file.type)) {
+                alert('Пожалуйста, выберите изображение (PNG, JPG, JPEG, GIF, WEBP)');
+                fileInput.value = '';
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Файл слишком большой. Максимальный размер 10MB.');
+                fileInput.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                previewImage.src = event.target.result;
+                fileSquare.classList.add('has-image');
+                fileLabel.classList.add('has-file');
+                fileLabel.textContent = file.name;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        removeBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            fileInput.value = '';
+            previewImage.src = '';
+            fileSquare.classList.remove('has-image');
+            fileLabel.classList.remove('has-file');
+            fileLabel.textContent = 'Прикрепить файл';
+        });
+
+        const tagsInput = document.getElementById('tagsInput');
+        const tagsList = document.getElementById('tagsList');
+        const tagsHidden = document.getElementById('tagsHidden');
+        const tagsCount = document.getElementById('tagsCount');
+        const tagsCountItems = document.getElementById('tagsCountItems');
+
+        let tags = [];
+
+        let tagsWarning = null;
+        if (tagsInput) {
+            tagsWarning = document.createElement('div');
+            tagsWarning.className = 'warning-popup';
+            tagsInput.parentNode.style.position = 'relative';
+            tagsInput.parentNode.appendChild(tagsWarning);
+        }
+
+        function showTagsWarning(message, show) {
+            if (!tagsWarning) return;
+            if (show) {
+                tagsWarning.textContent = '❌ ' + message;
+                tagsWarning.classList.add('visible');
+            } else {
+                tagsWarning.classList.remove('visible');
+            }
+            updateSubmitButton();
+        }
+
+        function getTagsLengthWithoutSpaces() {
+            return tags.join('').replace(/\s+/g, '').length;
+        }
+
+        if (tagsHidden && tagsHidden.value) {
+            tags = tagsHidden.value.split(',').map(t => t.trim()).filter(t => t);
+            renderTags();
+        }
+
+        function updateTagsCount() {
+            if (tagsCount) tagsCount.textContent = getTagsLengthWithoutSpaces();
+            if (tagsCountItems) tagsCountItems.textContent = tags.length;
+        }
+
+        function renderTags() {
+            if (!tagsList) return;
+            tagsList.innerHTML = '';
+            tags.forEach((tag, index) => {
+                const span = document.createElement('span');
+                span.className = 'tag-item';
+                span.innerHTML = `${tag}<span class="tag-remove" data-index="${index}">&times;</span>`;
+                tagsList.appendChild(span);
+            });
+
+            if (tagsHidden) tagsHidden.value = tags.join(',');
+            updateTagsCount();
+            validateTags();
+
+            document.querySelectorAll('.tag-remove').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const idx = parseInt(this.dataset.index);
+                    tags.splice(idx, 1);
+                    renderTags();
+                    if (tagsInput) tagsInput.focus();
+                });
+            });
+        }
+
+        function validateTags() {
+            const totalLen = getTagsLengthWithoutSpaces();
+
+            if (tags.length > 10) {
+                showTagsWarning('Достигнут лимит в 10 тегов', true);
+                return false;
+            } else if (totalLen > 100) {
+                showTagsWarning('Достигнут лимит в 100 символов для всех тегов (пробелы не считаются)', true);
+                return false;
+            } else {
+                showTagsWarning('', false);
+                return true;
+            }
+        }
+
+        function addTag(tag) {
+            tag = tag.trim();
+            if (!tag) return false;
+
+            if (tags.includes(tag)) {
+                showTagsWarning('Такой тег уже существует', true);
+                return false;
+            }
+
+            if (tag.length > 50) {
+                showTagsWarning('Тег не может быть длиннее 50 символов', true);
+                return false;
+            }
+
+            if (tags.length >= 11) {
+                showTagsWarning('Достигнут лимит в 10 тегов', true);
+                return false;
+            }
+
+            const currentLen = getTagsLengthWithoutSpaces();
+            const newTagLen = tag.replace(/\s+/g, '').length;
+            if (currentLen + newTagLen > 100) {
+                showTagsWarning('Достигнут лимит в 100 символов для всех тегов (пробелы не считаются)', true);
+                return false;
+            }
+
+            tags.push(tag);
+            renderTags();
+            return true;
+        }
+
+        if (tagsInput) {
+            tagsInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === ',') {
+                    e.preventDefault();
+                    const val = this.value.trim();
+                    if (val) {
+                        const clean = val.replace(/,/g, '');
+                        if (addTag(clean)) {
+                            this.value = '';
+                        }
+                    }
+                }
+            });
+
+            tagsInput.addEventListener('blur', function () {
+                const val = this.value.trim();
+                if (val) {
+                    if (addTag(val)) {
+                        this.value = '';
+                    }
+                }
+            });
+
+            tagsInput.addEventListener('input', function () {
+                const val = this.value;
+                if (val.includes(',')) {
+                    const parts = val.split(',');
+                    const last = parts.pop();
+                    parts.forEach(p => {
+                        if (p.trim()) addTag(p.trim());
+                    });
+                    this.value = last || '';
+                }
+            });
+        }
+
+        const container = document.querySelector('.tags-input-container');
+        if (container && tagsInput) {
+            container.addEventListener('click', () => tagsInput.focus());
+        }
+
+        updateSubmitButton();
+    });
+</script>
+{% endblock %}

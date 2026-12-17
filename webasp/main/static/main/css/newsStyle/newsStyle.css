@@ -1,0 +1,378 @@
+/* ===== НОВОСТИ ===== */
+.news-page .news-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+/* ===== ВЕРТИКАЛЬНАЯ ЛЕНТА ===== */
+.news-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* ===== КАРТОЧКА НОВОСТИ ===== */
+.news-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.3s;
+    position: relative;
+    width: 100%;
+}
+
+.news-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-soft);
+}
+
+.news-card.pinned {
+    border-color: #f0a030;
+}
+
+.pinned-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(240, 160, 48, 0.2);
+    color: #f0a030;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    z-index: 2;
+}
+
+/* ===== ИЗОБРАЖЕНИЕ ===== */
+.news-image-wrapper {
+    width: 100%;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    background: var(--bg-surface-alt);
+}
+
+.news-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ===== КОНТЕНТ ===== */
+.news-content {
+    padding: 16px 20px 20px;
+}
+
+.news-content h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.news-content h2 a {
+    color: var(--text-main);
+    text-decoration: none;
+}
+
+.news-content h2 a:hover {
+    color: var(--accent);
+}
+
+.news-meta {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.news-meta span {
+    margin-right: 12px;
+}
+
+.news-excerpt {
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+/* ===== ФУТЕР КАРТОЧКИ ===== */
+.news-footer {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.news-footer .btn {
+    margin-left: auto;
+}
+
+/* ===== ПУСТОЕ СОСТОЯНИЕ ===== */
+.news-empty {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--text-muted);
+}
+
+/* ===== КНОПКИ (для единообразия) ===== */
+.btn {
+    display: inline-block;
+    padding: 10px 24px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: var(--font-family-base);
+    text-align: center;
+}
+
+.btn-primary {
+    background: var(--gradient-brand);
+    color: white;
+    box-shadow: 0 6px 18px rgba(var(--brand-dark-rgb), 0.25);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(var(--brand-dark-rgb), 0.32);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-secondary {
+    background: var(--bg-surface-alt);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+}
+
+.btn-secondary:hover {
+    border-color: var(--accent);
+    background: var(--surface-brand-hover);
+    text-decoration: none;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #e35d6a, var(--danger));
+    color: white;
+}
+
+.btn-danger:hover {
+    text-decoration: none;
+    opacity: 0.9;
+}
+
+/* Детальная страница */
+.news-detail-page .breadcrumb {
+    margin-bottom: 20px;
+}
+
+.news-detail-page .news-detail-header {
+    margin-bottom: 20px;
+}
+
+.news-detail-page .news-meta {
+    margin-top: 8px;
+}
+
+.news-detail-image {
+    width: 100%;
+    max-height: 500px;
+    overflow: hidden;
+    border-radius: 16px;
+    margin-bottom: 20px;
+}
+
+.news-detail-image img {
+    width: 100%;
+    object-fit: cover;
+}
+
+.news-detail-page .news-content {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text-main);
+}
+
+/* Реакции */
+.news-reactions {
+    margin: 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.reaction-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.reaction-btn {
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-soft);
+    border-radius: 30px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1.2rem;
+    font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', 'Android Emoji', sans-serif;
+}
+
+.reaction-btn:hover {
+    background: rgba(var(--brand-rgb), 0.1);
+    border-color: var(--accent);
+}
+
+.reaction-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* Комментарии */
+/* ===== КОММЕНТАРИИ ===== */
+.news-comments {
+    margin-top: 30px;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 20px;
+}
+
+.comment-item {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.comment-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: var(--gradient-brand);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.comment-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.comment-body {
+    flex: 1;
+}
+
+.comment-body strong {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* Заголовок комментария (имя, дата, кнопка удаления) */
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.comment-header strong {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.comment-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.delete-comment-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.delete-comment-btn:hover {
+    background: rgba(255, 60, 0, 0.1);
+    color: var(--danger);
+}
+
+.comment-body p {
+    margin: 4px 0 0;
+}
+
+.no-comments {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.login-to-comment {
+    margin-top: 12px;
+}
+
+/* ===== ФОРМА КОММЕНТАРИЯ (ФИКСИРОВАННЫЙ РАЗМЕР) ===== */
+#comment-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+#comment-form textarea {
+    flex: 1;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg-surface-alt);
+    color: var(--text-main);
+    resize: none;           /* запрещаем изменение размера */
+    height: 70px;           /* фиксированная высота */
+    min-height: 70px;
+    max-height: 70px;
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+#comment-form textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-ring-brand);
+}
+
+#comment-form button {
+    align-self: flex-end;
+}
+
+.news-actions {
+    margin-top: 20px;
+    display: flex;
+    gap: 12px;
+}
+
+.reaction-btn.active {
+    background: rgba(var(--brand-rgb), 0.2);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+}

@@ -1,0 +1,109 @@
+{% load static %}
+{% load custom_filters %}
+
+{% if knowledge_items %}
+<div class="courses-grid">
+    {% for item in knowledge_items %}
+    <article class="course-card">
+        <div class="course-card__media course-card__media--placeholder" style="position: relative; overflow: hidden;">
+            <div class="file-icon-wrapper">
+                <img src="{% static item.file_type|file_type_icon %}" alt="{{ item.get_file_type_display }}" class="file-type-icon">
+            </div>
+
+            <!-- Текст поверх изображения -->
+            <div class="file-overlay-text">
+                {% if item.file_type == 'pdf' or item.file_type == 'doc' or item.file_type == 'docx' %}
+                    Памятка {{ item.title }}
+                {% elif item.file_type == 'video' %}
+                    Обучающее видео {{ item.title }}
+                {% else %}
+                    {{ item.title }}
+                {% endif %}
+            </div>
+
+            <!-- Иконка статуса: слева сверху -->
+            <span class="media-badge visibility-icon">
+                {% if item.is_public %}👁️{% else %}🚫{% endif %}
+            </span>
+
+            <!-- Бейдж типа файла: справа сверху -->
+            <span class="media-badge file-type">{{ item.get_file_type_display }}</span>
+        </div>
+
+        <div class="course-card__body">
+            <!-- ЗАГОЛОВОК ВЕРНУЛИ (был скрыт) -->
+            <div class="course-card__header">
+                <h3 class="course-card__title">
+                    <a href="{% url 'knowledge_detail' item.pk %}" style="color: inherit; text-decoration: none;">
+                        {{ item.title }}
+                    </a>
+                </h3>
+            </div>
+
+            <div class="course-card__meta">
+                <div class="course-card__meta-row">
+                    <span class="course-card__meta-label">Категория</span>
+                    <span class="course-card__meta-value">{{ item.category.name|default:"Без категории" }}</span>
+                </div>
+                <div class="course-card__meta-row">
+                    <span class="course-card__meta-label">Автор</span>
+                    <span class="course-card__meta-value">{{ item.author.get_full_name_display|default:"Неизвестен" }}</span>
+                </div>
+                <div class="course-card__meta-row">
+                    <span class="course-card__meta-label">Скачиваний</span>
+                    <span class="course-card__meta-value">{{ item.downloads }}</span>
+                </div>
+                <div class="course-card__meta-row">
+                    <span class="course-card__meta-label">Просмотров</span>
+                    <span class="course-card__meta-value">{{ item.views }}</span>
+                </div>
+
+                {% if item.folder %}
+                <div class="course-card__meta-row">
+                    <span class="course-card__meta-label">Папка</span>
+                    <span class="course-card__meta-value">
+                        <a href="{% url 'knowledge_folder' item.folder.pk %}" style="color: var(--accent); text-decoration: none;">{{ item.folder.name }}</a>
+                    </span>
+                </div>
+                {% endif %}
+
+                {% if item.tags %}
+                <div class="course-card__meta-row" style="flex-wrap: wrap;">
+                    <span class="course-card__meta-label">Теги</span>
+                    <span class="course-card__meta-value" style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
+                        {% for tag in item.tags|split_by_comma|slice:":5" %}
+                        <span class="tag-badge">{{ tag }}</span>
+                        {% endfor %}
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="course-card__footer">
+                <div class="course-card__actions">
+                    <a href="{% url 'knowledge_detail' item.pk %}" class="course-btn course-btn--secondary">Подробнее</a>
+                    {% if item.file %}
+                    <a href="{% url 'knowledge_download' item.pk %}" class="course-btn course-btn--download">📥</a>
+                    {% endif %}
+                    {% if item.author == request.user or request.user.is_admin %}
+                    <a href="{% url 'knowledge_edit' item.pk %}" class="course-btn course-btn--edit">✏️</a>
+                    <button type="button" class="course-btn course-btn--delete" onclick="openKnowledgeDeleteModal({{ item.pk }}, '{{ item.title|escapejs }}')">🗑️</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="courses-empty-state">
+    <div class="courses-empty-state__icon">📭</div>
+    <h2 class="courses-empty-state__title">
+        {% if filter_param == 'mine' %}У вас пока нет материалов{% else %}Материалы не найдены{% endif %}
+    </h2>
+    <p class="courses-empty-state__text">
+        {% if filter_param == 'mine' %}Добавьте свои первые материалы для обучения{% else %}В базе знаний пока нет публичных материалов{% endif %}
+    </p>
+    <a href="{% url 'knowledge_create' %}" class="course-btn course-btn--primary" style="margin-top: 12px;">+ Добавить материал</a>
+</div>
+{% endif %}

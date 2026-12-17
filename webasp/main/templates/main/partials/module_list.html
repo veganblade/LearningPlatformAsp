@@ -1,0 +1,146 @@
+{% load static %}
+{% for module in modules %}
+<div class="module-card" id="module-{{ module.pk }}">
+    <input type="hidden" id="courseId" value="{{ course.pk }}">
+    <div id="editCourseHeader-{{ module.pk }}" class="edit-course-header" style="display: none;">
+        <h2>Редактирование модуля</h2>
+    </div>
+    <div class="module-header">
+        <div class="module-title-wrapper">
+            {% if module.lessons.all %}
+            <button class="module-collapse-btn" onclick="toggleModuleLessons({{ module.pk }})">
+                <svg id="module-arrow-{{ module.pk }}" class="module-arrow-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </button>
+            {% else %}
+            <div style="width: 24px;"></div>
+            {% endif %}
+            <div class="module-order-container">
+                <span class="module-order" id="module-order-{{ module.pk }}">{{ module.order }}.</span>
+                <div class="module-order-edit" style="display: none;">
+                    <label class="edit-label">Порядок:</label>
+                    <input type="number" class="module-order-input" id="module-order-input-{{ module.pk }}" value="{{ module.order }}" min="0">
+                    <div class="order-feedback">
+                        <div class="warning-message" id="order-warning-{{ module.pk }}" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="module-title-container">
+                <span class="module-title" id="module-title-{{ module.pk }}">{{ module.title }}</span>
+                <div class="module-title-edit" style="display: none;">
+                    <label class="edit-label">Название модуля:</label>
+                    <input type="text" class="module-title-input" id="module-title-input-{{ module.pk }}" value="{{ module.title }}" maxlength="50">
+                    <div class="title-feedback">
+                        <div class="warning-message" id="title-warning-{{ module.pk }}" style="display: none;"></div>
+                        <div class="char-counter" id="title-counter-{{ module.pk }}" style="display: none;">0/50</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="module-actions" id="module-actions-{{ module.pk }}">
+            <button class="btn btn-secondary btn-sm" onclick="editModule({{ module.pk }})">✎</button>
+        </div>
+    </div>
+    <div class="module-description-container">
+        <p class="module-description" id="module-desc-{{ module.pk }}">{{ module.description }}</p>
+        <div class="module-desc-edit" style="display: none;">
+            <label class="edit-label">Описание модуля:</label>
+            <textarea class="module-description-input" id="module-desc-input-{{ module.pk }}" maxlength="350">{{ module.description }}</textarea>
+            <div class="desc-feedback">
+                <div class="warning-message" id="desc-warning-{{ module.pk }}" style="display: none;"></div>
+                <div class="char-counter" id="desc-counter-{{ module.pk }}" style="display: none;">0/350</div>
+            </div>
+        </div>
+    </div>
+    <div class="module-lessons-wrapper" id="module-lessons-{{ module.pk }}" style="display: none;">
+        <div class="lessons-header">
+            <h4>Менеджер уроков</h4>
+        </div>
+        <div class="lessons-list" id="lessons-list-{{ module.pk }}">
+            {% with lessons=module.lessons.all %}
+            {% if lessons %}
+                {% for lesson in lessons %}
+                <div class="lesson-item" id="lesson-{{ lesson.pk }}">
+                    <div class="lesson-header">
+                        <button class="lesson-collapse-btn" onclick="toggleLessonResources({{ lesson.pk }})">
+                            <svg id="lesson-arrow-{{ lesson.pk }}" class="lesson-arrow-icon" width="14" height="14" viewBox="0 0 16 16" fill="none">
+                                <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            </svg>
+                        </button>
+                        <div class="lesson-icon">
+                            {% if lesson.lesson_type == 'video' %}🎬
+                            {% elif lesson.lesson_type == 'article' %}📝
+                            {% elif lesson.lesson_type == 'quiz' %}📋
+                            {% else %}📄{% endif %}
+                        </div>
+                        <div class="lesson-title-container">
+                            <h5 id="lesson-title-{{ lesson.pk }}">{{ lesson.title }}</h5>
+                            <div class="lesson-title-edit" style="display: none;">
+                                <label class="edit-label">Название урока:</label>
+                                <input type="text" class="lesson-title-input" id="lesson-title-input-{{ lesson.pk }}" value="{{ lesson.title }}" maxlength="200">
+                                <div class="warning-message" id="lesson-title-warning-{{ lesson.pk }}" style="display: none;"></div>
+                            </div>
+                        </div>
+                        <div class="lesson-type-container">
+                            <span class="lesson-type-tag {{ lesson.lesson_type }}" id="lesson-type-{{ lesson.pk }}">
+                                {{ lesson.get_lesson_type_display }}
+                            </span>
+                            <div class="lesson-type-edit" style="display: none;">
+                                <label class="edit-label">Тип урока:</label>
+                                <select class="lesson-type-select" id="lesson-type-select-{{ lesson.pk }}">
+                                    <option value="video" {% if lesson.lesson_type == 'video' %}selected{% endif %}>Видеоурок</option>
+                                    <option value="article" {% if lesson.lesson_type == 'article' %}selected{% endif %}>Статья</option>
+                                    <option value="quiz" {% if lesson.lesson_type == 'quiz' %}selected{% endif %}>Тест</option>
+                                    <option value="assignment" {% if lesson.lesson_type == 'assignment' %}selected{% endif %}>Задание</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="lesson-actions" id="lesson-actions-{{ lesson.pk }}">
+                            <button class="btn btn-secondary btn-sm" onclick="editLesson({{ lesson.pk }})">✎</button>
+                            <button class="btn btn-icon btn-sm" onclick="deleteLesson({{ lesson.pk }})">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="lesson-description-container">
+                        <p class="lesson-description-text" id="lesson-desc-{{ lesson.pk }}">{{ lesson.description|truncatewords:20 }}</p>
+                        <div class="lesson-desc-edit" style="display: none;">
+                            <label class="edit-label">Описание урока:</label>
+                            <textarea class="lesson-description-input" id="lesson-desc-input-{{ lesson.pk }}" maxlength="500">{{ lesson.description }}</textarea>
+                            <div class="warning-message" id="lesson-desc-warning-{{ lesson.pk }}" style="display: none;"></div>
+                        </div>
+                    </div>
+                    <div class="lesson-resources-wrapper" id="lesson-resources-{{ lesson.pk }}" style="display: none;">
+                        <div class="resources-list" id="resources-list-{{ lesson.pk }}">
+                            <div class="empty-resources">📎 Нет материалов</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                <div class="add-lesson-button-wrapper">
+                    <button class="btn btn-success btn-sm" onclick="openLessonModal({{ module.pk }})">+ Добавить урок</button>
+                </div>
+            {% else %}
+                <div class="empty-lessons-state">
+                    <button class="add-lesson-btn" onclick="openLessonModal({{ module.pk }})">
+                        <span class="add-lesson-icon">+</span>
+                        <span class="add-lesson-text">Добавить урок</span>
+                    </button>
+                </div>
+            {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+    <div class="module-edit-actions" id="module-edit-actions-{{ module.pk }}" style="display: none;">
+        <button class="btn btn-icon btn-sm" onclick="deleteModule({{ module.pk }})">🗑️ Удалить модуль</button>
+        <div class="action-buttons">
+            <button class="btn btn-secondary btn-sm" onclick="cancelEditModule({{ module.pk }})">Отмена</button>
+            <button class="btn btn-success btn-sm" onclick="saveModule({{ module.pk }})">Сохранить</button>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="empty-state">
+    <div class="empty-emoji">📦</div>
+    <p>Модули пока не добавлены</p>
+</div>
+{% endfor %}

@@ -1,0 +1,284 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}{{ material.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/knowledgeStyle/knowledgeDetailStyle.css' %}?v=1">
+<link rel="stylesheet" href="{% static 'main/css/teacherPanelStyle.css' %}?v=2">
+{% endblock %}
+
+{% block content %}
+<div class="layout knowledge-detail-page">
+    <div class="content-area">
+        <div class="detail-container">
+
+            <div class="breadcrumb">
+                <a href="{% url 'knowledge_list' %}">← База знаний</a>
+                {% if material.folder %}
+                <span> / </span>
+                <a href="{% url 'knowledge_folder' material.folder.pk %}">{{ material.folder.name }}</a>
+                {% endif %}
+                <span> / {{ material.title }}</span>
+            </div>
+
+            <div class="course-grid">
+                <div class="course-grid__main">
+
+                    <div class="detail-card">
+
+                        <div class="detail-header">
+                            <div class="detail-icon">
+                                {% if material.file_type == 'pdf' %}📄
+                                {% elif material.file_type == 'doc' or material.file_type == 'docx' %}📝
+                                {% elif material.file_type == 'xls' or material.file_type == 'xlsx' %}📊
+                                {% elif material.file_type == 'ppt' or material.file_type == 'pptx' %}📽️
+                                {% elif material.file_type == 'video' %}🎬
+                                {% elif material.file_type == 'image' %}🖼️
+                                {% elif material.file_type == 'archive' %}📦
+                                {% else %}📎{% endif %}
+                            </div>
+
+                            <div class="detail-title-group">
+                                <h1>{{ material.title }}</h1>
+                                <div class="detail-meta">
+                                    <span class="file-type-badge">{{ material.get_file_type_display }}</span>
+                                    {% if material.category %}
+                                        <span class="category-badge">{{ material.category.name }}</span>
+                                    {% endif %}
+                                    {% if material.is_public %}
+                                    <span class="badge public">Публичный</span>
+                                    {% else %}
+                                    <span class="badge private">Приватный</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if material.description %}
+                        <div class="detail-description">
+                            <h3>Описание</h3>
+                            <p>{{ material.description|linebreaks }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- ===== ВСТРОЕННЫЙ ПРОСМОТР ФАЙЛА ===== -->
+                        {% if material.file %}
+                        <div class="detail-file-preview">
+                            <h3>Просмотр файла</h3>
+                            <div class="file-preview-container">
+                                {% if material.file_type == 'image' %}
+                                    <img src="{{ material.file.url }}" alt="{{ material.title }}" class="preview-image">
+                                {% elif material.file_type == 'pdf' %}
+                                    <object data="{% url 'knowledge_view' material.pk %}" type="application/pdf" class="preview-pdf" aria-label="PDF документ">
+                                        <embed src="{% url 'knowledge_view' material.pk %}" type="application/pdf" class="preview-pdf" />
+                                        <p class="pdf-fallback">
+                                            Ваш браузер не поддерживает встроенный просмотр PDF.
+                                            <a href="{% url 'knowledge_download' material.pk %}" class="btn btn-primary">📥 Скачать PDF</a>
+                                        </p>
+                                    </object>
+                                {% elif material.file_type == 'video' %}
+                                    <video controls class="preview-video">
+                                        <source src="{{ material.file.url }}" type="video/mp4">
+                                        Ваш браузер не поддерживает видео.
+                                    </video>
+                                {% else %}
+                                    <div class="preview-placeholder">
+                                        <p>Предварительный просмотр недоступен для этого типа файла.</p>
+                                        <a href="{% url 'knowledge_download' material.pk %}" class="btn btn-primary">📥 Скачать файл</a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if courses_using or lessons_using %}
+                        <div class="detail-usage">
+                            <h3>Используется в</h3>
+                            {% if courses_using %}
+                            <div class="usage-section">
+                                <h4>Курсы</h4>
+                                <ul>
+                                    {% for course in courses_using %}
+                                    <li><a href="{% url 'study_course' course.pk %}">{{ course.title }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                            {% if lessons_using %}
+                            <div class="usage-section">
+                                <h4>Уроки</h4>
+                                <ul>
+                                    {% for lesson in lessons_using %}
+                                    <li><a href="{% url 'study_lesson' lesson.pk %}">{{ lesson.course.title }} → {{ lesson.title }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Кнопки действий в едином стиле -->
+                        <div class="detail-actions">
+                            {% if material.file %}
+                            <a href="{% url 'knowledge_download' material.pk %}" class="course-btn course-btn--download">📥 Скачать файл</a>
+                            {% endif %}
+                            {% if material.author == request.user or request.user.is_admin %}
+                            <a href="{% url 'knowledge_edit' material.pk %}" class="course-btn course-btn--edit">✏️ Редактировать</a>
+                            <button type="button" class="course-btn course-btn--delete" onclick="openDeleteModal({{ material.pk }})">🗑️ Удалить</button>
+                            {% endif %}
+                        </div>
+
+                    </div> <!-- /detail-card -->
+
+                </div> <!-- /course-grid__main -->
+
+                <aside class="course-grid__sidebar">
+                    <section class="sidebar-card app-panel">
+                        <div class="section-head">
+                            <h3 class="box-title font-heading-md">Информация</h3>
+                        </div>
+                        <div class="info-list">
+                            <div class="info-row">
+                                <span class="info-label">Автор</span>
+                                <span class="info-value">{{ material.author.get_full_name_display|default:"Неизвестен" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Создан</span>
+                                <span class="info-value">{{ material.created_at|date:"d.m.Y H:i" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Обновлён</span>
+                                <span class="info-value">{{ material.updated_at|date:"d.m.Y H:i" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Размер файла</span>
+                                <span class="info-value">{{ material.file_size|filesizeformat }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Скачиваний</span>
+                                <span class="info-value">{{ material.downloads }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Просмотров</span>
+                                <span class="info-value">{{ material.views }}</span>
+                            </div>
+                            {% if material.folder %}
+                            <div class="info-row">
+                                <span class="info-label">Папка</span>
+                                <span class="info-value">
+                                    <a href="{% url 'knowledge_folder' material.folder.pk %}">{{ material.folder.name }}</a>
+                                </span>
+                            </div>
+                            {% endif %}
+                            {% if material.tags %}
+                            <div class="info-row">
+                                <span class="info-label">Теги</span>
+                                <div class="tags-container">
+                                    {% for tag in material.tags|split_by_comma %}
+                                    <span class="tag-badge">{{ tag }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </section>
+                </aside>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно удаления -->
+<div class="modal" id="deleteKnowledgeModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Удаление материала</h3>
+            <button type="button" class="modal-close" onclick="closeDeleteModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <p>Вы уверены, что хотите удалить материал <strong id="deleteKnowledgeTitle"></strong>?</p>
+            <div class="trash-animation-container">
+                <div class="paper" id="paperToDelete">📄</div>
+                <div class="trash-bin">🗑️</div>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Отмена</button>
+            <button type="button" class="btn btn-danger" id="confirmDeleteKnowledgeBtn">Удалить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let knowledgeToDeleteId = null;
+    let knowledgeToDeleteTitle = '';
+
+    function openDeleteModal(id) {
+        knowledgeToDeleteId = id;
+        const titleEl = document.querySelector('.detail-title-group h1');
+        knowledgeToDeleteTitle = titleEl ? titleEl.textContent.trim() : 'материал';
+        document.getElementById('deleteKnowledgeTitle').textContent = knowledgeToDeleteTitle;
+        document.getElementById('deleteKnowledgeModal').classList.add('show');
+        document.body.classList.add('no-scroll');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteKnowledgeModal').classList.remove('show');
+        document.body.classList.remove('no-scroll');
+        knowledgeToDeleteId = null;
+    }
+
+    document.getElementById('confirmDeleteKnowledgeBtn').addEventListener('click', function() {
+        if (!knowledgeToDeleteId) return;
+        fetch(`/teacher/knowledge/${knowledgeToDeleteId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCsrfToken(),
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `csrfmiddlewaretoken=${getCsrfToken()}`
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                window.location.href = '{% url "knowledge_list" %}';
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при удалении');
+            closeDeleteModal();
+        });
+    });
+
+    function getCsrfToken() {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, 10) === ('csrftoken=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(10));
+                    break;
+                }
+            }
+        }
+        if (!cookieValue) {
+            const metaTag = document.querySelector('meta[name="csrf-token"]');
+            if (metaTag) cookieValue = metaTag.getAttribute('content');
+        }
+        return cookieValue;
+    }
+
+    document.addEventListener('click', function(e) {
+        const modal = document.getElementById('deleteKnowledgeModal');
+        if (e.target === modal) {
+            closeDeleteModal();
+        }
+    });
+</script>
+{% endblock %}

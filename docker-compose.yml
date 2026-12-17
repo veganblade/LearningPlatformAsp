@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:15
+    container_name: asp_aqua_db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-asp_aqua_db_new}
+      POSTGRES_USER: ${POSTGRES_USER:-django_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-StrongPassword123!}
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-django_user}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: asp_aqua_web
+    restart: always
+    command: >
+      sh -c "
+        echo '========== ЗАПУСК DJANGO ==========' &&
+        python manage.py migrate &&
+        python manage.py collectstatic --noinput &&
+        python /app/create_test_user.py &&
+        python manage.py runserver 0.0.0.0:8000
+      "
+    volumes:
+      - ./webasp:/app
+      - ${MEDIA_PATH:-./webasp/media}:/app/media
+      - /mnt/shared-msk:/mnt/shared-msk:ro
+      - /mnt/aveva-grs:/mnt/aveva-grs
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - IN_DOCKER=True
+      - POSTGRES_DB=${POSTGRES_DB:-asp_aqua_db_new}
+      - POSTGRES_USER=${POSTGRES_USER:-django_user}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-StrongPassword123!}
+      # PDF SCAN: токен диспетчера очереди для ВМ-обработчика (в git не класть)
+      - PDF_SCAN_DISPATCHER_TOKEN=${PDF_SCAN_DISPATCHER_TOKEN:-}
+      - PDF_SCAN_SHARE_MAP=${PDF_SCAN_SHARE_MAP:-}
+      # Проверка тегов со страницы /pdf-scan/check/ (значения в .env на ВМ)
+      - TAG_CHECK_WORKER_URL=${TAG_CHECK_WORKER_URL:-}
+      - TAG_CHECK_TOKEN=${TAG_CHECK_TOKEN:-}
+      - TAG_CHECK_PRIVATE_USERS=${TAG_CHECK_PRIVATE_USERS:-}
+      - TAG_CHECK_PRIVATE_CSV=${TAG_CHECK_PRIVATE_CSV:-}
+      - TAG_CHECK_PRIVATE_EXPORT_DIR=${TAG_CHECK_PRIVATE_EXPORT_DIR:-}
+
+volumes:
+  postgres_data:

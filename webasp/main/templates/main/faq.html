@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Часто задаваемые вопросы{% endblock %}
+
+{% block extra_css %}
+<style>
+    .faq-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+    .faq-title {
+        font-family: var(--font-family-heading);
+        font-size: 2.2rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        color: var(--text-main);
+        margin: 0 0 30px 0;
+        padding-left: 16px;
+        border-left: 4px solid var(--accent);
+    }
+    .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .faq-item {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-soft);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-soft);
+        transition: box-shadow 0.3s ease;
+    }
+    .faq-item:hover {
+        box-shadow: var(--shadow-strong);
+    }
+    .faq-question {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 24px;
+        cursor: pointer;
+        background: var(--bg-surface-alt);
+        transition: background 0.2s;
+        user-select: none;
+    }
+    .faq-question:hover {
+        background: var(--surface-brand-hover);
+    }
+    .faq-question-text {
+        font-size: 1.1rem;
+        font-weight: var(--font-weight-semibold);
+        color: var(--text-main);
+        margin: 0;
+        padding-right: 16px;
+    }
+    .faq-toggle-icon {
+        font-size: 1.5rem;
+        color: var(--accent);
+        transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        flex-shrink: 0;
+        will-change: transform;
+    }
+    .faq-item.open .faq-toggle-icon {
+        transform: rotate(180deg);
+    }
+
+    /* ===== ОСНОВНОЙ КОНТЕЙНЕР ===== */
+    .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        background: var(--bg-surface);
+        transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: max-height;
+    }
+    .faq-item.open .faq-answer {
+        max-height: 1000px;
+    }
+
+    /* ===== ВНУТРЕННИЙ БЛОК ===== */
+    .faq-answer-inner {
+        padding: 0 24px;
+        opacity: 0;
+        transform: translateY(-8px);
+        transition: padding 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        will-change: transform, opacity, padding;
+    }
+    .faq-item.open .faq-answer-inner {
+        opacity: 1;
+        transform: translateY(0);
+        padding: 20px 24px;
+    }
+
+    .faq-answer-inner p {
+        margin: 0;
+        color: var(--text-muted);
+        line-height: 1.7;
+        font-size: 1rem;
+    }
+
+    .faq-empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+        font-size: 1.2rem;
+    }
+
+    @media (max-width: 768px) {
+        .faq-title {
+            font-size: 1.8rem;
+        }
+        .faq-question {
+            padding: 14px 18px;
+        }
+        .faq-question-text {
+            font-size: 1rem;
+        }
+        .faq-item.open .faq-answer-inner {
+            padding: 16px 18px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="faq-container">
+    <h1 class="faq-title">❓ Часто задаваемые вопросы</h1>
+
+    {% if faqs %}
+    <div class="faq-list">
+        {% for faq in faqs %}
+        <div class="faq-item" data-faq-id="{{ faq.id }}">
+            <div class="faq-question" onclick="toggleFAQ(this)">
+                <span class="faq-question-text">{{ faq.question }}</span>
+                <span class="faq-toggle-icon">▼</span>
+            </div>
+            <div class="faq-answer">
+                <div class="faq-answer-inner">
+                    <p>{{ faq.answer|linebreaks }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="faq-empty">
+        <p>Вопросы пока не добавлены. Загляните позже!</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function toggleFAQ(header) {
+        const currentItem = header.closest('.faq-item');
+        if (!currentItem) return;
+
+        // Проверяем, был ли текущий вопрос открыт
+        const isOpen = currentItem.classList.contains('open');
+
+        // Закрываем все вопросы
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.classList.remove('open');
+        });
+
+        // Если текущий был закрыт – открываем его
+        if (!isOpen) {
+            currentItem.classList.add('open');
+            // Принудительный reflow для плавной анимации
+            void currentItem.offsetHeight;
+        }
+    }
+
+    // При загрузке открываем первый вопрос, остальные закрыты
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstItem = document.querySelector('.faq-item');
+        if (firstItem) {
+            document.querySelectorAll('.faq-item').forEach(item => {
+                item.classList.remove('open');
+            });
+            firstItem.classList.add('open');
+            void firstItem.offsetHeight;
+        }
+    });
+</script>
+{% endblock %}

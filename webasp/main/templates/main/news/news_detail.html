@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ news.title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/newsStyle/newsStyle.css' %}?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="layout news-detail-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <!-- Хлебные крошки -->
+            <div class="breadcrumb">
+                <a href="{% url 'news_list' %}">← Все новости</a>
+            </div>
+
+            <!-- Заголовок -->
+            <div class="news-detail-header">
+                <h1 class="panel-title font-heading-lg">{{ news.title }}</h1>
+                <div class="news-meta">
+                    <span class="news-author">{{ news.author.get_full_name_display }}</span>
+                    <span class="news-date">{{ news.created_at|date:"d.m.Y H:i" }}</span>
+                    {% if news.is_pinned %}
+                    <span class="pinned-badge">📌 Закреплено</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Изображение -->
+            {% if news.image %}
+            <div class="news-detail-image">
+                <img src="{{ news.image.url }}" alt="{{ news.title }}">
+            </div>
+            {% endif %}
+
+            <!-- Текст новости -->
+            <div class="news-content">
+                {{ news.content|safe|linebreaks }}
+            </div>
+
+            <!-- ===== РЕАКЦИИ (исправлены) ===== -->
+            <div class="news-reactions">
+                <span class="reactions-label">Реакции:</span>
+                <div class="reaction-buttons">
+                    {% for r in reaction_data %}
+                    <button class="reaction-btn {% if r.active %}active{% endif %}" 
+                            data-news="{{ news.id }}" 
+                            data-reaction="{{ r.key }}" 
+                            data-emoji="{{ r.emoji }}">
+                        {{ r.emoji }}
+                        <span class="reaction-count" id="reaction-count-{{ r.key }}">{{ r.count }}</span>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="news-comments">
+                <h3>Комментарии (<span id="comments-count">{{ news.get_comments_count }}</span>)</h3>
+                <div id="comment-list">
+                    {% for comment in comments %}
+                    <div class="comment-item" id="comment-{{ comment.id }}">
+                        <div class="comment-avatar">
+                            {% if comment.user.photo %}
+                                <img src="{{ comment.user.photo.url }}" alt="{{ comment.user.get_full_name_display }}">
+                            {% else %}
+                                {{ comment.user.get_initials }}
+                            {% endif %}
+                        </div>
+                        <div class="comment-body">
+                            <div class="comment-header">
+                                <strong>{{ comment.user.get_full_name_display }}</strong>
+                                <span class="comment-date">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+                                {% if comment.user == request.user or request.user.is_staff %}
+                                <button class="delete-comment-btn" data-comment-id="{{ comment.id }}" data-news-id="{{ news.id }}" title="Удалить комментарий">🗑️</button>
+                                {% endif %}
+                            </div>
+                            <p>{{ comment.text }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="no-comments">Пока нет комментариев. Будьте первым!</p>
+                    {% endfor %}
+                </div>
+
+                {% if user.is_authenticated %}
+                <form id="comment-form" data-news="{{ news.id }}">
+                    {% csrf_token %}
+                    <textarea name="text" placeholder="Написать комментарий..." required></textarea>
+                    <button type="submit" class="btn btn-primary">Отправить</button>
+                </form>
+                {% else %}
+                <p class="login-to-comment"><a href="{% url 'login' %}?next={{ request.path }}">Войдите</a>, чтобы оставить комментарий.</p>
+                {% endif %}
+            </div>
+
+            <!-- Действия -->
+            {% if user.is_staff %}
+            <div class="news-actions">
+                <a href="{% url 'news_edit' news.pk %}" class="btn btn-secondary">✏️ Редактировать</a>
+                <a href="{% url 'news_delete' news.pk %}" class="btn btn-danger" onclick="return confirm('Удалить новость?')">🗑️ Удалить</a>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/newsScript.js' %}?v=1"></script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% load static %}
+<div class="modal-header">
+    <h3>Тест: {{ resource.lesson.title }}</h3>
+    <button type="button" class="modal-close" onclick="closeQuizModal()">×</button>
+</div>
+<div class="modal-body">
+    <div class="quiz-manage-panel">
+        <div class="form-group full-width">
+            <label for="id_description">Описание теста</label>
+            <textarea 
+                name="description" 
+                id="id_description" 
+                class="auto-resize-textarea" 
+                maxlength="250" 
+                rows="1"
+                data-max-chars="250"
+            >{{ form.description.value|default_if_none:'' }}</textarea>
+            <div class="desc-feedback">
+                <div class="warning-message" style="display:none;"></div>
+                <div class="char-counter">0/250</div>
+            </div>
+        </div>
+
+        <div class="questions-section" id="questionsContainerWrapper">
+            <h4>Вопросы</h4>
+            <div id="questionsContainer">
+                {% for question in questions %}
+                <div class="question-item" draggable="true" data-question-id="{{ question.id }}">
+                    <div class="question-header">
+                        <textarea class="question-text" 
+                                data-question-id="{{ question.id }}" 
+                                placeholder="Текст вопроса"
+                                rows="1">{{ question.text }}</textarea>
+                        <span class="select-wrapper">
+                            <select class="question-type" data-question-id="{{ question.id }}">
+                                <option value="single" {% if question.question_type == 'single' %}selected{% endif %}>Один вариант</option>
+                                <option value="multiple" {% if question.question_type == 'multiple' %}selected{% endif %}>Несколько вариантов</option>
+                                <option value="text" {% if question.question_type == 'text' %}selected{% endif %}>Текстовый ответ</option>
+                            </select>
+                        </span>
+                        <button class="btn-icon delete-question-btn" title="Удалить вопрос">🗑️</button>
+                    </div>
+
+                    <!-- ===== БЛОК ИЗОБРАЖЕНИЯ ===== -->
+                    <div class="question-image-section">
+                        {% if question.image %}
+                        <div class="question-image-wrapper">
+                            <img src="{{ question.image.url }}" alt="Изображение вопроса" class="question-image-preview">
+                            <button type="button" class="remove-question-image-btn" data-question-id="{{ question.id }}" title="Удалить изображение">✕</button>
+                        </div>
+                        {% endif %}
+                        <div class="question-image-upload">
+                            <input type="file" accept="image/*" class="question-image-input" data-question-id="{{ question.id }}" style="display:none;">
+                            <button type="button" class="btn btn-sm btn-secondary upload-question-image-btn" data-question-id="{{ question.id }}">📷 Добавить изображение</button>
+                        </div>
+                    </div>
+
+                    {% if question.question_type == 'text' %}
+                        <!-- Блок для текстовых ответов -->
+                        <div class="options-container text-options">
+                            <div class="options-stripe"></div>
+                            <div class="options-list-wrapper">
+                                <!-- Кнопка добавления ПЕРЕД списком -->
+                                <button class="btn btn-sm add-text-option-btn" data-question-id="{{ question.id }}">+ Добавить правильный ответ</button>
+                                <div class="options-list">
+                                    {% for option in question.options.all %}
+                                    <div class="option-item text-option-item" data-option-id="{{ option.id }}">
+                                        <input type="text" class="option-text text-answer-value" 
+                                               value="{{ option.text }}" 
+                                               data-option-id="{{ option.id }}" 
+                                               placeholder="Правильный ответ (вариант)">
+                                        <button class="btn-icon delete-option-btn" title="Удалить">✕</button>
+                                    </div>
+                                    {% empty %}
+                                    <div class="empty-text-options" style="color:var(--text-muted); padding:8px 0; font-style:italic;">Нет правильных ответов</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <!-- Блок для выбора вариантов -->
+                        <div class="options-container">
+                            <div class="options-stripe"></div>
+                            <div class="options-list-wrapper">
+                                <!-- Кнопка добавления ПЕРЕД списком -->
+                                <button class="btn btn-sm add-option-btn" data-question-id="{{ question.id }}">+ Добавить вариант</button>
+                                <div class="options-list">
+                                    {% for option in question.options.all %}
+                                    <div class="option-item" data-option-id="{{ option.id }}">
+                                        {% if question.question_type == 'single' %}
+                                        <input type="radio" name="question_{{ question.id }}" 
+                                               class="option-correct-radio" 
+                                               {% if option.is_correct %}checked{% endif %} 
+                                               data-option-id="{{ option.id }}">
+                                        {% else %}
+                                        <input type="checkbox" class="option-correct-checkbox" 
+                                               {% if option.is_correct %}checked{% endif %} 
+                                               data-option-id="{{ option.id }}">
+                                        {% endif %}
+                                        <span class="option-text-wrapper">
+                                            <input type="text" class="option-text" 
+                                                   value="{{ option.text }}" 
+                                                   data-option-id="{{ option.id }}" 
+                                                   placeholder="Вариант ответа">
+                                        </span>
+                                        <button class="btn-icon delete-option-btn" title="Удалить">✕</button>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <button id="addQuestionBtn" class="btn btn-success" data-lesson-id="{{ resource.lesson.id }}">+ Добавить вопрос</button>
+        </div>
+    </div>
+</div>
+<div class="modal-actions">
+    <button type="button" id="saveDescriptionBtn" class="btn btn-primary" 
+            data-lesson-id="{{ resource.lesson.id }}" 
+            data-resource-id="{{ resource.id }}">Сохранить</button>
+</div>

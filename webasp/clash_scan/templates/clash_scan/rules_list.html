@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Правила фильтрации ClashScan{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'clash_scan/css/clashScanStyle.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="layout clash-scan-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="page-head">
+                <h1 class="panel-title font-heading-md">Правила фильтрации</h1>
+                <div class="page-actions">
+                    <a href="{% url 'clash_scan:clash_list' %}" class="action-btn action-btn--secondary">К списку отчётов</a>
+                    <a href="{% url 'clash_scan:rule_add' %}" class="action-btn action-btn--primary">+ Добавить правило</a>
+                </div>
+            </div>
+
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="app-panel">
+                <h2 class="section-title">Мои правила</h2>
+                {% if rules %}
+                <div class="table-wrap">
+                    <table class="data-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Название</th>
+            <th>Элемент 1 содержит</th>
+            <th>Элемент 2 содержит</th>
+            <th>Условие</th>
+            <th>Допуск</th>
+            <th>Действие</th>
+            <th>Приоритет</th>
+            <th>Активно</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rules %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ r.name }}</td>
+            <td>{% if r.disc1_contains %}<code>{{ r.disc1_contains }}</code>{% else %}<span class="text-muted">любой</span>{% endif %}</td>
+            <td>{% if r.disc2_contains %}<code>{{ r.disc2_contains }}</code>{% else %}<span class="text-muted">любой</span>{% endif %}</td>
+            <td>{{ r.get_condition_display }}</td>
+            <td>{% if r.tolerance_mm %}{{ r.tolerance_mm }} мм{% else %}—{% endif %}</td>
+            <td>
+                {% if r.action == 'hide' %}
+                    <span class="badge badge-failed">Скрыть</span>
+                {% else %}
+                    <span class="badge badge-done">Оставить</span>
+                {% endif %}
+            </td>
+            <td>{{ r.priority }}</td>
+            <td>
+                <button type="button"
+                        class="toggle-btn {% if r.is_active %}is-active{% endif %}"
+                        data-url="{% url 'clash_scan:rule_toggle' r.pk %}"
+                        data-rule-id="{{ r.pk }}">
+                    {% if r.is_active %}Включено{% else %}Выключено{% endif %}
+                </button>
+            </td>
+            <td>
+                <form method="post" action="{% url 'clash_scan:rule_delete' r.pk %}" class="inline-form" onsubmit="return confirm('Удалить правило?');">
+                    {% csrf_token %}
+                    <button type="submit" class="action-btn action-btn--danger btn-sm">Удалить</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p>Правил пока нет. Добавьте первое правило, чтобы скрыть лишние коллизии.</p>
+                    <a href="{% url 'clash_scan:rule_add' %}" class="action-btn action-btn--primary">Добавить правило</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="app-panel info-panel" style="margin-top: 24px;">
+                <h3 class="section-title">Как работают правила</h3>
+                <ul class="rules-help">
+                    <li><strong>Скрыть тест по названию</strong> — скрывает все коллизии, если в названии теста есть указанная подстрока (без учёта регистра).</li>
+                    <li><strong>Скрыть статус</strong> — скрывает коллизии с указанным статусом (например, <code>Reviewed</code> или <code>Approved</code>).</li>
+                    <li><strong>Скрыть, если расстояние больше</strong> — скрывает коллизии, у которых числовое значение Distance больше указанного. Например, <code>0.05</code>.</li>
+                    <li><strong>Скрыть, если элемент содержит</strong> — скрывает коллизии, в которых Item1 или Item2 содержит указанную подстроку.</li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.toggle-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            fetch(btn.dataset.url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.cookie.match(/asp_aqua_csrf=([^;]+)/)?.[1]
+                        || document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d.success) {
+                    btn.classList.toggle('is-active', d.is_active);
+                    btn.textContent = d.is_active ? 'Включено' : 'Выключено';
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

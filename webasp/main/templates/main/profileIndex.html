@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/profileStyle.css' %}?v=5">
+{% endblock %}
+
+{% block content %}
+
+<!-- Сообщения об успехе/ошибке -->
+{% if messages %}
+<div class="messages-container" style="position: fixed; top: 100px; right: 20px; z-index: 9999;">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}"
+        style="background-color: #23232a; border: 1px solid #333; border-left: 4px solid {% if message.tags == 'success' %}#28a745{% else %}#dc3545{% endif %}; color: white; border-radius: 10px; padding: 15px 20px; margin-bottom: 10px; max-width: 400px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);">
+        {{ message }}
+        <button type="button" onclick="this.parentElement.style.display='none'"
+            style="background: none; border: none; color: white; font-size: 20px; position: absolute; top: 10px; right: 15px; cursor: pointer;">×</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="layout profile-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <!-- Верхние панели: Профиль + Активные задачи -->
+            <div class="panels-container">
+                <!-- Левая колонка - Профиль -->
+                <div class="panel-column">
+                    <h2 class="panel-title font-heading-lg">Профиль</h2>
+                    <div class="user-info-panel app-panel">
+                        <div class="user-main-content">
+                            <div class="user-avatar-section">
+                                <div class="avatar-circle-large">
+                                    {% if user.photo %}
+                                        <img src="{{ user.photo.url }}" alt="{{ user.get_full_name_display }}" class="avatar-image">
+                                    {% else %}
+                                        <span class="avatar-initials-profile">
+                                            {% if user.last_name %}
+                                                <span>{{ user.last_name|slice:":1"|upper }}</span>
+                                            {% endif %}
+                                            {% if user.first_name %}
+                                                <span>{{ user.first_name|slice:":1"|upper }}</span>
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="user-details-section">
+                                <div class="name-section-with-edit">
+                                    <h2 class="user-fullname">
+                                        {% if user.last_name and user.first_name %}
+                                        {{ user.last_name }} {{ user.first_name }}
+                                        {% elif user.last_name %}
+                                        {{ user.last_name }}
+                                        {% elif user.first_name %}
+                                        {{ user.first_name }}
+                                        {% else %}
+                                        Пользователь
+                                        {% endif %}
+                                    </h2>
+                                    <button class="edit-btn" title="Редактировать профиль" onclick="openCustomModal()">
+                                        <span class="edit-icon">✏️</span>
+                                    </button>
+                                </div>
+
+                                <p class="user-role-brief">{{ user.position|default:"Должность не указана" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="contacts-section-full">
+                            <h3 class="contacts-section-title">Контактные данные</h3>
+                            <div class="profile-info-grid">
+                                                                <!-- Телефон -->
+                                <div class="profile-info-card app-subpanel app-subpanel--hover" data-copy="{{ user.phone|default:'Не указан' }}">
+                                    <div class="contact-header">
+                                        <span class="contact-icon">📞</span>
+                                        <span class="contact-label">Телефон</span>
+                                    </div>
+                                    <div class="contact-value">{{ user.phone|default:"Не указан" }}</div>
+                                    <span class="copy-icon">📋</span>
+                                </div>
+
+                                <!-- Электронная почта -->
+                                <div class="profile-info-card app-subpanel app-subpanel--hover" data-copy="{{ user.email|default:'Не указана' }}">
+                                    <div class="contact-header">
+                                        <span class="contact-icon">📧</span>
+                                        <span class="contact-label">Электронная почта</span>
+                                    </div>
+                                    <div class="contact-value">{{ user.email|default:"Не указана" }}</div>
+                                    <span class="copy-icon">📋</span>
+                                </div>
+                                <!-- Отдел -->
+                                <div class="profile-info-card app-subpanel app-subpanel--hover" data-copy="{{ user.department|default:'Не указан' }}">
+                                    <div class="contact-header">
+                                        <span class="contact-icon">🏢</span>
+                                        <span class="contact-label">Отдел</span>
+                                    </div>
+                                    <div class="contact-value">{{ user.department|default:"Не указан" }}</div>
+                                    <span class="copy-icon">📋</span>
+                                </div>
+
+                                <!-- Город -->
+                                <div class="profile-info-card app-subpanel app-subpanel--hover" data-copy="{{ user.city|default:'Не указан' }}">
+                                    <div class="contact-header">
+                                        <span class="contact-icon">📍</span>
+                                        <span class="contact-label">Город</span>
+                                    </div>
+                                    <div class="contact-value">{{ user.city|default:"Не указан" }}</div>
+                                    <span class="copy-icon">📋</span>
+                                </div>
+
+                                <!-- Дата рождения -->
+                                <div class="profile-info-card app-subpanel app-subpanel--hover" data-copy="{{ user.birth_date|date:'d.m.Y'|default:'Не указана' }}">
+                                    <div class="contact-header">
+                                        <span class="contact-icon">🎂</span>
+                                        <span class="contact-label">Дата рождения</span>
+                                    </div>
+                                    <div class="contact-value">{{ user.birth_date|date:"d.m.Y"|default:"Не указана" }}</div>
+                                    <span class="copy-icon">📋</span>
+                                </div>
+
+                                <!-- Пол -->
+                                <div class="profile-info-card app-subpanel app-subpanel--hover" data-copy="{{ user.get_gender_display|default:'Не указан' }}">
+                                    <div class="contact-header">
+                                        <span class="contact-icon">🧑</span>
+                                        <span class="contact-label">Пол</span>
+                                    </div>
+                                    <div class="contact-value">{{ user.get_gender_display|default:"Не указан" }}</div>
+                                    <span class="copy-icon">📋</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Правая колонка - Активные задачи -->
+                <div class="panel-column">
+                    <h2 class="panel-title font-heading-lg">Активные задачи</h2>
+                    <div class="tasks-panel app-panel">
+                        <div class="tasks-header">
+                            {% if active_tasks %}
+                                <h3 class="tasks-title font-heading-md" id="activeCourseTitle">{{ active_tasks.0.course_title }}</h3>
+                                <div class="task-course-nav">
+                                    <button type="button" class="task-nav-btn" id="activeCoursePrev" aria-label="Предыдущий курс">‹</button>
+                                    <button type="button" class="task-nav-btn" id="activeCourseNext" aria-label="Следующий курс">›</button>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="tasks-content">
+                            {% if active_tasks %}
+                                {% for task in active_tasks %}
+                                <div class="active-course-slide {% if forloop.first %}is-active{% endif %}" data-course-title="{{ task.course_title }}">
+                                    <div class="current-course-card">
+                                        <div class="current-course-media">
+                                            {% if task.image_url %}
+                                                <img src="{{ task.image_url }}" alt="{{ task.course_title }}" class="current-course-image">
+                                            {% else %}
+                                                <img src="{% static 'main/img/default-course.jpg' %}" alt="{{ task.course_title }}" class="current-course-image">
+                                            {% endif %}
+                                        </div>
+                                        <div class="current-course-body">
+                                            <div class="current-course-info">
+                                                <div class="current-course-task app-subpanel">
+                                                    <span class="current-course-meta-label">Текущее задание</span>
+                                                    <span class="current-course-meta-value">{{ task.lesson_title }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="current-course-teacher-row">
+                                                <div class="current-course-teacher app-subpanel">
+                                                    <span class="current-course-meta-label">Преподаватель</span>
+                                                    <span class="current-course-meta-value">{{ task.teacher_full_name }}</span>
+                                                    <a href="https://teams.microsoft.com/l/chat/0/0?users={{ task.teacher_email }}" target="_blank" class="teams-btn teams-btn--small">Написать</a>
+                                                </div>
+                                            </div>
+                                            <div class="current-course-progress">
+                                                <div class="progress-meta">
+                                                    <span class="progress-label">Прогресс</span>
+                                                    <span class="progress-value">{{ task.progress }}%</span>
+                                                </div>
+                                                <div class="progress-bar">
+                                                    <div class="progress-fill" style="width: {{ task.progress }}%;"></div>
+                                                </div>
+                                            </div>
+                                            <div class="current-course-footer">
+                                                <a href="{% url 'study_course' task.course.pk %}" class="continue-course-btn">Продолжить курс</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="no-tasks-message">
+                                    <div class="no-tasks-icon">📚</div>
+                                    <p>У вас нет активных задач</p>
+                                    <span class="no-tasks-hint">Начните обучение на любом из ваших курсов</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кастомное модальное окно редактирования профиля -->
+    <div id="customEditModal" class="edit-modal">
+        <div class="edit-modal-content">
+            <div class="edit-modal-header">
+                <h3 class="edit-modal-title">Редактирование профиля</h3>
+                <button type="button" class="edit-modal-close" onclick="closeCustomModal()" title="Закрыть">×</button>
+            </div>
+            <div class="edit-modal-body">
+                <form method="post" id="profileEditForm" class="edit-modal-form" action="{% url 'profile' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                                        <!-- Фото профиля -->
+                    <div class="form-group full-width">
+                        <label class="form-label">Фото профиля</label>
+                        <div class="avatar-upload-section">
+                            <div style="position: relative; display: inline-block; flex-shrink: 0;">
+                                <div class="avatar-clickable" id="avatarClickable" style="width: 120px; height: 120px; border-radius: 50%; cursor: pointer; border: 2px solid var(--border-soft); overflow: hidden; position: relative;">
+                                    <img src="{% if user.photo %}{{ user.photo.url }}{% endif %}" alt="Аватар" id="avatarPreviewImg" style="width: 100%; height: 100%; object-fit: cover; display: {% if user.photo %}block{% else %}none{% endif %};">
+                                    <div id="avatarPlaceholder" style="width: 100%; height: 100%; background: var(--bg-surface-alt); display: {% if user.photo %}none{% else %}flex{% endif %}; align-items: center; justify-content: center; color: var(--text-muted); font-size: 0.9rem;">
+                                        <span style="font-size: 2.5rem; opacity: 0.3;">+</span>
+                                    </div>
+                                    <div class="avatar-plus-icon" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2.5rem; color: rgba(255,255,255,0.7); pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,0.4); z-index: 1;">+</div>
+                                </div>
+                                <button type="button" id="avatarDeleteBtn" class="avatar-delete-btn" style="position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(0,0,0,0.7); color: white; font-size: 1.2rem; cursor: pointer; display: {% if user.photo %}flex{% else %}none{% endif %}; align-items: center; justify-content: center; transition: all 0.2s; backdrop-filter: blur(2px); z-index: 10; box-shadow: 0 2px 8px rgba(0,0,0,0.4);" title="Удалить фото">
+                                    ✕
+                                </button>
+                                <input type="file" name="photo" accept="image/*" id="id_photo" style="display: none;">
+                                <input type="hidden" name="delete_photo" id="delete-photo-input" value="">
+                            </div>
+                            <span class="form-note" style="margin-left: 16px;">Нажмите на аватарку, чтобы загрузить или изменить фото. Поддерживаются JPG, PNG (макс. 5 МБ).</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Фамилия</label>
+                        <div class="form-input-container">
+                            <input type="text" name="last_name" value="{{ user.last_name }}" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Имя</label>
+                        <div class="form-input-container">
+                            <input type="text" name="first_name" value="{{ user.first_name }}" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label class="form-label">Электронная почта</label>
+                        <div class="form-input-container">
+                            <input type="email" name="email" value="{{ user.email }}" class="form-input">
+                        </div>
+                        <span class="form-note">Email используется для входа. При изменении email войдите с новым адресом.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Телефон</label>
+                        <div class="form-input-container">
+                            <input type="text" name="phone" value="{{ user.phone }}" class="form-input" placeholder="+7 (XXX) XXX-XX-XX">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Отдел</label>
+                        <div class="form-input-container">
+                            <input type="text" name="department" value="{{ user.department }}" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Должность</label>
+                        <div class="form-input-container">
+                            <input type="text" name="position" value="{{ user.position }}" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Город</label>
+                        <div class="form-input-container">
+                            <input type="text" name="city" value="{{ user.city }}" class="form-input">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Дата рождения</label>
+                        <div class="form-input-container">
+                            <input type="date" name="birth_date" value="{{ user.birth_date|date:'Y-m-d' }}" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Пол</label>
+                        <div class="form-input-container">
+                            <select name="gender" class="form-input">
+                                <option value="not_specified" {% if user.gender == 'not_specified' %}selected{% endif %}>Не указан</option>
+                                <option value="male" {% if user.gender == 'male' %}selected{% endif %}>Мужской</option>
+                                <option value="female" {% if user.gender == 'female' %}selected{% endif %}>Женский</option>
+                                <option value="other" {% if user.gender == 'other' %}selected{% endif %}>Другой</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="edit-modal-footer">
+                <button type="button" class="modal-btn modal-btn-cancel" onclick="closeCustomModal()">
+                    <span>✕</span> Отмена
+                </button>
+                <button type="submit" form="profileEditForm" class="modal-btn modal-btn-save">
+                    <span>✓</span> Сохранить изменения
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/profileScript.js' %}?v=5"></script>
+{% endblock %}

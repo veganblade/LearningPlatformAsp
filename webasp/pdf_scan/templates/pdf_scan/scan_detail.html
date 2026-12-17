@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Задание #{{ job.pk }}{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'pdf_scan/css/pdfScanStyle.css' %}?v=share4">
+{% endblock %}
+
+{% block content %}
+<div class="layout pdf-scan-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            {# Шапка #}
+            <div class="page-head page-head--subnav">
+                <h1 class="panel-title font-heading-md">PDF SCAN</h1>
+                <nav class="pdf-scan-subnav" aria-label="Раздел PDF SCAN">
+                    <a href="{% url 'pdf_scan:scan_list' %}" class="pdf-scan-subnav__item is-active">Очередь PDF</a>
+                    <a href="{% url 'pdf_scan:tag_check' %}" class="pdf-scan-subnav__item">Проверка тегов</a>
+                    {% if can_tag_check_private %}
+                    <a href="{% url 'pdf_scan:tag_check_private' %}" class="pdf-scan-subnav__item">Проверка тегов (private)</a>
+                    {% endif %}
+                </nav>
+            </div>
+            <div class="jobs-head">
+                <h2 class="section-title">Задание #{{ job.pk }}</h2>
+                <div class="page-actions" id="job-head-actions">
+                    <a href="{% url 'pdf_scan:scan_list' %}" class="action-btn action-btn--secondary">К списку</a>
+                    {% if job.status == 'queued' or job.status == 'running' %}
+                    <form method="post" action="" class="inline-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="cancel">
+                        <button type="submit" class="action-btn action-btn--secondary">Отменить</button>
+                    </form>
+                    {% endif %}
+                    {% if job.status == 'failed' or job.status == 'cancelled' %}
+                    <form method="post" action="" class="inline-form" id="job-retry">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="requeue">
+                        <button type="submit" class="action-btn action-btn--secondary">↺ Повторить</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="" class="inline-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <button type="submit" class="action-btn action-btn--danger">Удалить</button>
+                    </form>
+                </div>
+            </div>
+
+            {# Очередь #}
+            <div class="notice" id="job-hint" {% if job.status != 'queued' %}hidden{% endif %}>
+                В очереди.
+            </div>
+
+            {# Карточка #}
+            <div
+                class="app-panel"
+                id="job-live"
+                data-status-url="{% url 'pdf_scan:api_scan_status' job.pk %}"
+                data-excel-url="{% url 'pdf_scan:scan_download' job.pk 'excel' %}"
+                data-pdf-url="{% url 'pdf_scan:scan_download' job.pk 'pdf' %}"
+                data-zip-url="{% url 'pdf_scan:scan_download' job.pk 'zip' %}"
+                data-finished="{% if job.is_finished %}true{% else %}false{% endif %}"
+            >
+                <dl class="detail-grid">
+                    <div class="detail-item">
+                        <dt>Файл</dt>
+                        <dd>{{ job.original_filename }}</dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Профиль</dt>
+                        <dd>{{ job.get_profile_display }}</dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Режим</dt>
+                        <dd>{{ job.get_processing_mode_display }}</dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Результат</dt>
+                        <dd>{{ job.get_output_mode_display }}</dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Статус</dt>
+                        <dd><span class="badge badge-{{ job.status }}" id="job-status-badge">{{ job.get_status_display }}</span></dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Прогресс</dt>
+                        <dd><span id="job-progress">{{ job.progress }}</span>% <span id="job-progress-caption" class="form-help">{{ job.progress_caption }}</span></dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Создано</dt>
+                        <dd>{{ job.created_at|date:"d.m.Y H:i:s" }}</dd>
+                    </div>
+                    <div class="detail-item">
+                        <dt>Обновлено</dt>
+                        <dd id="job-updated">{{ job.updated_at|date:"d.m.Y H:i:s" }}</dd>
+                    </div>
+                </dl>
+
+                <div class="progress-bar-wrap" id="progress-wrap" {% if job.status != 'running' %}hidden{% endif %}>
+                    <div class="progress-bar">
+                        <div class="progress-bar__fill" id="progress-fill" style="width: {{ job.progress }}%;"></div>
+                    </div>
+                </div>
+
+                {% if job.source_pdf %}
+                <p>
+                    <strong>Исходный PDF:</strong>
+                    <a href="{{ job.source_pdf.url }}" target="_blank" rel="noopener">скачать</a>
+                </p>
+                {% endif %}
+
+                <div class="page-actions" id="download-actions">
+                    {% if job.excel_file %}
+                    <a href="{% url 'pdf_scan:scan_download' job.pk 'excel' %}" class="action-btn action-btn--primary" id="download-excel">Скачать Excel</a>
+                    {% endif %}
+                    {% if job.result_pdf %}
+                    <a href="{% url 'pdf_scan:scan_download' job.pk 'pdf' %}" class="action-btn action-btn--primary" id="download-pdf">Скачать PDF</a>
+                    {% endif %}
+                    {% if job.output_mode == 'both' and job.excel_file and job.result_pdf %}
+                    <a href="{% url 'pdf_scan:scan_download' job.pk 'zip' %}" class="action-btn action-btn--primary" id="download-zip">Скачать ZIP</a>
+                    {% endif %}
+                </div>
+
+                <h2 class="section-title">Результат</h2>
+                <div class="log-box" id="job-log">{% if job.result_for_user %}{{ job.result_for_user }}{% else %}пока пусто{% endif %}</div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'pdf_scan/js/jobStatus.js' %}"></script>
+{% endblock %}

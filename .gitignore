@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+db.sqlite3
+*.csv
+.env
+staticfiles/
+webasp/staticfiles/
+# Media (загружаемые пользователем файлы)
+media/
+
+# PDF Scan uploads
+pdf_scan_media/
+
+# Clash Scan uploads
+clash_scan_media/

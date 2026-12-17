@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ClashScan{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'clash_scan/css/clashScanStyle.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="layout clash-scan-page">
+    <div class="content-area">
+        <div class="content-section">
+
+            <div class="page-head">
+                <h1 class="panel-title font-heading-md">ClashScan</h1>
+                <div class="page-actions">
+                    <a href="{% url 'clash_scan:rules_list' %}" class="action-btn action-btn--secondary">Правила фильтрации</a>
+                </div>
+            </div>
+
+            {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+
+            <div class="app-panel form-panel">
+                <h2 class="section-title">Загрузить отчёт Navisworks</h2>
+                <form method="post" enctype="multipart/form-data" class="standard-form">
+                    {% csrf_token %}
+                    <div class="form-field">
+                        <span class="form-label">HTML или XML</span>
+                        <label class="file-drop" id="clash-drop">
+                            {{ form.file }}
+                            <span class="file-drop__btn">Выбрать файл</span>
+                            <span class="file-drop__hint" id="clash-files-label">Файл не выбран. Можно перетащить сюда.</span>
+                        </label>
+                        <span class="form-help">Экспорт из Navisworks Clash Detective. ZIP-архив с HTML и папкой картинок. Максимум 10 ГБ.</span>
+                        {{ form.file.errors }}
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="action-btn action-btn--primary">Обработать</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="app-panel">
+                <h2 class="section-title">Мои отчёты</h2>
+                {% if jobs %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Файл</th>
+                                <th>Тип</th>
+                                <th>Тестов</th>
+                                <th>Коллизий</th>
+                                <th>Статус</th>
+                                <th>Загружен</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in jobs %}
+                            <tr>
+                                <td><a href="{% url 'clash_scan:clash_detail' job.pk %}">{{ job.pk }}</a></td>
+                                <td>{{ job.original_filename }}</td>
+                                <td>{{ job.get_file_type_display }}</td>
+                                <td>{{ job.total_tests }}</td>
+                                <td>{{ job.total_clashes }}</td>
+                                <td><span class="badge badge-{{ job.status }}">{{ job.get_status_display }}</span></td>
+                                <td>{{ job.created_at|date:"d.m.Y H:i" }}</td>
+                                <td class="row-actions">
+                                    <a href="{% url 'clash_scan:clash_detail' job.pk %}" class="action-btn action-btn--secondary">Открыть</a>
+                                    <a href="{% url 'clash_scan:clash_export' job.pk %}" class="action-btn action-btn--secondary">CSV</a>
+                                    <form method="post" action="{% url 'clash_scan:clash_delete' job.pk %}" class="inline-form" onsubmit="return confirm('Удалить отчёт?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="action-btn action-btn--danger">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <p>Отчётов пока нет. Загрузите HTML или XML из Navisworks.</p>
+                </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+<a href="nnw://select?guid=3oumIv2nvDt8GPkmcTbzbn&guid=2obMJpTfXDy8oLHqe_SvaW">Test</a>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'clash_scan/js/clashScan.js' %}"></script>
+{% endblock %}

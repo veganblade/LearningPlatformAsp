@@ -1,0 +1,345 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ course.title }} - Изучение{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'main/css/studyCourseStyle.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="layout study-course-page">
+    <div class="content-section">
+        <div class="content-area">
+            <div class="study-course-container">
+
+                <!-- Верх страницы -->
+                <div class="study-course-header">
+                    <div class="course-nav-header">
+                        <a href="{% url 'courses' %}" class="back-link">← Все курсы</a>
+
+                        {% if enrollment %}
+                        <span class="enrolled-badge">Записан</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Обложка курса -->
+                {% if course.cover_image %}
+                <section class="course-cover-wrapper">
+                    <img src="{{ course.cover_image.url }}" alt="{{ course.title }}" class="cover-image">
+
+                    <div class="course-tags">
+                        {% if course_tags %}
+                            {% for tag in course_tags %}
+                                <span class="tag">{{ tag }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="tag">Обучение</span>
+                            <span class="tag">{{ course.category }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="course-info-overlay">
+                        <h2 class="course-title">{{ course.title }}</h2>
+                        <p class="course-description">{{ course.description }}</p>
+                    </div>
+                </section>
+                {% else %}
+                <section class="course-hero-fallback app-panel">
+                    <div class="course-tags">
+                        <span class="tag">Обучение</span>
+                        {% if course.category %}
+                        <span class="tag">{{ course.category }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="course-info-fallback">
+                        <h2 class="course-title">{{ course.title }}</h2>
+                        <p class="course-description">{{ course.description }}</p>
+                    </div>
+                </section>
+                {% endif %}
+
+                <!-- Мета-информация по курсу -->
+                <section class="course-meta-panels">
+                    <div class="meta-panel teacher-panel app-panel">
+                        <div class="teacher-content">
+                            <div class="teacher-avatar">
+                                {% if course.teacher.photo %}
+                                <img src="{{ course.teacher.photo.url }}"
+                                    alt="{{ course.teacher.get_full_name_display }}">
+                                {% else %}
+                                <div class="teacher-initials">
+                                    {{ course.teacher.get_initials }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="teacher-info">
+    <div class="teacher-name">{{ course.teacher.get_full_name_display }}</div>
+    <div class="teacher-position">Преподаватель</div>
+    <a href="https://teams.microsoft.com/l/chat/0/0?users={{ teacher_email }}" target="_blank" class="teacher-chat-btn">💬 Написать</a>
+</div>
+                        </div>
+                    </div>
+
+                    <div class="meta-panel level-panel app-panel">
+                        <div class="level-icon">📊</div>
+                        <div class="level-label">Уровень сложности</div>
+
+                        <div class="level-graph">
+                            <div class="level-dot {% if course.level == 'beginner' %}active{% endif %}"></div>
+                            <div class="level-line"></div>
+                            <div class="level-dot {% if course.level == 'intermediate' %}active{% endif %}"></div>
+                            <div class="level-line"></div>
+                            <div class="level-dot {% if course.level == 'advanced' %}active{% endif %}"></div>
+                        </div>
+
+                        <div class="level-text">{{ course.get_level_display }}</div>
+                    </div>
+
+                    <div class="meta-panel category-panel app-panel">
+                        <div class="category-icon">🏷️</div>
+                        <div class="category-label">Категория</div>
+                        <div class="category-value">{{ course.category }}</div>
+                    </div>
+                </section>
+
+                <!-- Основной контент -->
+                <div class="content-progress-grid">
+
+                    <!-- Левая колонка: список уроков -->
+                    <section class="content-column">
+                        <h2 class="section-title">Уроки курса</h2>
+
+                        {% if lessons %}
+                        <div class="lessons-list">
+                            {% for lesson in lessons %}
+                            <div class="lesson-item {% if lesson.id in progress_dict %}completed{% endif %}"
+                                 data-lesson-id="{{ lesson.id }}"
+                                 data-lesson-type="{{ lesson.lesson_type }}">
+                                <div class="lesson-content app-subpanel">
+                                    <div class="lesson-info">
+                                        <div class="lesson-status">
+                                            {% if lesson.id in progress_dict %}
+                                            ✓
+                                            {% else %}
+                                            {{ forloop.counter }}
+                                            {% endif %}
+                                        </div>
+
+                                        <div class="lesson-text">
+                                            <h4 class="lesson-title">{{ lesson.title }}</h4>
+                                            <p class="lesson-meta">
+                                                <span class="lesson-type-icon">
+                                                    {% if lesson.lesson_type == 'video' %}🎬
+                                                    {% elif lesson.lesson_type == 'article' %}📝
+                                                    {% elif lesson.lesson_type == 'quiz' %}📋
+                                                    {% elif lesson.lesson_type == 'assignment' %}📄
+                                                    {% else %}📎{% endif %}
+                                                </span>
+                                                {{ lesson.get_lesson_type_display }}
+                                                {% if lesson.duration %} • {{ lesson.duration }}{% endif %}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="lesson-action">
+                                        <span class="action-text">
+                                            {% if lesson.id in progress_dict %}
+                                            Изучено
+                                            {% else %}
+                                            {% if lesson.lesson_type == 'quiz' %}
+                                            Пройти тест
+                                            {% else %}
+                                            Начать
+                                            {% endif %}
+                                            {% endif %}
+                                        </span>
+                                        <span class="action-arrow">→</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="empty-state app-panel">
+                            <div class="empty-emoji">📦</div>
+                            <p>Уроки пока не добавлены</p>
+                        </div>
+                        {% endif %}
+                    </section>
+
+                    <!-- Правая колонка -->
+                    <aside class="progress-column">
+                        <h2 class="progress-section-title">Ваш прогресс</h2>
+
+                        <div class="progress-card app-panel">
+                            {% with total_lessons=lessons.count completed_lessons=progress_dict|length %}
+                            <div class="progress-stats">
+                                <div class="progress-numbers">
+                                    <span class="completed">{{ completed_lessons }}</span>
+                                    <span class="total">/{{ total_lessons }}</span>
+                                </div>
+
+                                <div class="progress-label">уроков завершено</div>
+
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill"
+                                        style="width: {% if total_lessons > 0 %}{% widthratio completed_lessons total_lessons 100 %}{% else %}0{% endif %}%;"></div>
+                                </div>
+
+                                <div class="progress-percentage">
+                                    {% if total_lessons > 0 %}{% widthratio completed_lessons total_lessons 100 %}{% else %}0{% endif %}% курса
+                                </div>
+                            </div>
+                            {% endwith %}
+
+                            <div class="enrollment-date">
+                                <span class="date-label">Записан:</span>
+                                <span class="date-value">{{ enrollment.enrolled_at|date:"d.m.Y" }}</span>
+                            </div>
+
+                            <button id="completeCourseBtn" type="button" onclick="handleCourseCompletion()"
+                                class="continue-learning-btn {% if completed_lessons_count == lessons.count %}completed{% endif %}">
+                                {% if completed_lessons_count == lessons.count %}
+                                Завершить обучение
+                                {% else %}
+                                Продолжить обучение
+                                {% endif %}
+                            </button>
+                        </div>
+
+                        {% if course.course_materials.exists %}
+                        <div class="materials-card app-panel">
+                            <h3 class="materials-title">Материалы курса</h3>
+
+                            <div class="materials-list">
+                                {% for material in course.course_materials.all %}
+                                <div class="material-item app-subpanel" data-material-id="{{ material.material.id }}">
+                                    <div class="material-icon">
+                                        {% if material.material.file_type == 'pdf' %}📄
+                                        {% elif material.material.file_type == 'doc' %}📝
+                                        {% elif material.material.file_type == 'video' %}🎬
+                                        {% else %}📎{% endif %}
+                                    </div>
+
+                                    <div class="material-info">
+                                        <div class="material-name">{{ material.material.title }}</div>
+
+                                        {% if material.description %}
+                                        <div class="material-description">
+                                            {{ material.description|truncatechars:40 }}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+
+                                    <a href="{{ material.material.file.url }}" target="_blank"
+                                        class="material-download-btn" title="Скачать">
+                                        ⬇️
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно завершения курса -->
+    <div id="completionModal" class="completion-modal">
+        <div class="modal-content">
+            <div class="confetti"></div>
+
+            <h2>🎉 Поздравляем! 🎉</h2>
+            <p class="completion-modal-text">
+                Вы успешно завершили курс "{{ course.title }}"
+            </p>
+
+            <div class="stats-grid">
+                <div class="stat-item app-subpanel">
+                    <div class="stat-value" id="daysSpent">0</div>
+                    <div class="stat-label">дней</div>
+                </div>
+                <div class="stat-item app-subpanel">
+                    <div class="stat-value" id="videosWatched">0</div>
+                    <div class="stat-label">видео</div>
+                </div>
+                <div class="stat-item app-subpanel">
+                    <div class="stat-value" id="materialsDownloaded">0</div>
+                    <div class="stat-label">материалов</div>
+                </div>
+                <div class="stat-item app-subpanel">
+                    <div class="stat-value" id="completionDate"></div>
+                    <div class="stat-label">дата</div>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn secondary" onclick="closeModal()">
+                    Продолжить обучение
+                </button>
+                <button type="button" class="modal-btn primary" onclick="goToMyCourses()">
+                    Мои курсы
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main/js/studyCourseScript.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        fetch(`/api/course/{{ course.id }}/status/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.completed) {
+                    const btn = document.getElementById('completeCourseBtn');
+
+                    if (btn) {
+                        const badge = document.createElement('div');
+                        badge.className = 'course-completed-badge';
+                        badge.innerHTML = '<span>✅</span> Курс успешно пройден';
+                        btn.replaceWith(badge);
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка:', error);
+            });
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+
+        return cookieValue;
+    }
+</script>
+{% endblock %}

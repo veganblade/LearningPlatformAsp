@@ -1,0 +1,275 @@
+{% load static %}
+
+<!-- Навигационная панель -->
+<nav class="main-navbar" id="main-navbar">
+    <div class="nav-container">
+        <div class="nav-main">
+            <div class="nav-logo">
+                <a href="{% url 'home' %}" class="logo-wrapper">
+                    <img id="site-logo" class="logo-img" src="{% static 'main/img/logo-dark.png' %}"
+                        data-logo-dark="{% static 'main/img/logo-dark.png' %}"
+                        data-logo-light="{% static 'main/img/logo-light.png' %}" alt="Логотип компании">
+                </a>
+            </div>
+            <div class="nav-links">
+                <div class="nav-item dropdown" id="education-dropdown">
+                    <a href="#" class="nav-link">
+                        ОБУЧЕНИЕ
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                </div>
+                <div class="nav-item dropdown" id="knowledge-base-dropdown">
+                    <a href="#" class="nav-link">
+                        БАЗА ЗНАНИЙ
+                        <span class="dropdown-arrow">▼</span>
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="{% url 'pdf_scan:scan_list' %}" class="nav-link">PDF SCAN</a>
+                </div>
+                <div class="nav-item">
+    <a href="{% url 'clash_scan:clash_list' %}" class="nav-link">CLASH SCAN</a>
+</div>
+            </div>
+        </div>
+        <div class="nav-user">
+            <div class="nav-item" id="user-profile">
+                {% if user.is_authenticated %}
+                    <!-- ===== КОЛОКОЛЬЧИК УВЕДОМЛЕНИЙ ===== -->
+                    <div class="notification-wrapper" id="notification-wrapper">
+                        <button type="button" class="nav-notification-btn" id="notification-toggle" aria-label="Уведомления">
+                            <span class="notification-icon">🔔</span>
+                            <span class="notification-badge" id="notification-badge" style="display:none;">0</span>
+                        </button>
+                        <!-- Выпадающая панель уведомлений -->
+                        <div class="notification-dropdown" id="notification-dropdown">
+                            <div class="notification-dropdown-header">
+                                <span class="notification-dropdown-title">Уведомления</span>
+                                <button type="button" class="notification-mark-all" id="mark-all-read">Все прочитаны</button>
+                            </div>
+                            <div class="notification-dropdown-body" id="notification-list">
+                                <div class="notification-loading">Загрузка...</div>
+                            </div>
+                            <div class="notification-dropdown-footer">
+                                <a href="{% url 'profile' %}#notifications" class="notification-view-all">Все уведомления</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== ПРОФИЛЬ (БЕЗ ИЗМЕНЕНИЙ) ===== -->
+                    <div class="user-profile-wrapper">
+                        <div class="user-avatar-name-container">
+                            <div class="user-avatar" id="user-avatar">
+                                {% if user.photo %}
+                                    <img src="{{ user.photo.url }}" alt="{{ user.get_full_name_display }}" class="avatar-image-small">
+                                {% else %}
+                                    <div class="avatar-initials">
+                                        {{ user.last_name|slice:":1"|upper }}{{ user.first_name|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="user-name-in-nav">
+                                {% if user.first_name %}
+                                    {{ user.first_name }}
+                                {% elif user.last_name %}
+                                    {{ user.last_name }}
+                                {% else %}
+                                    {{ user.email|truncatechars:15 }}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Выпадающее меню профиля -->
+                        <div class="user-dropdown-menu">
+                            <div class="user-dropdown-header">
+                                <div class="user-avatar-large">
+                                    {% if user.photo %}
+                                        <img src="{{ user.photo.url }}" alt="{{ user.get_full_name_display }}" class="avatar-image-large">
+                                    {% else %}
+                                        <div class="avatar-initials-large">
+                                            {{ user.last_name|slice:":1"|upper }}{{ user.first_name|slice:":1"|upper }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="user-info">
+                                    <div class="user-full-name">
+                                        {% if user.last_name and user.first_name %}
+                                            {{ user.last_name }} {{ user.first_name }}
+                                        {% elif user.first_name %}
+                                            {{ user.first_name }}
+                                        {% elif user.last_name %}
+                                            {{ user.last_name }}
+                                        {% else %}
+                                            Пользователь
+                                        {% endif %}
+                                    </div>
+                                    <div class="user-email">{{ user.email }}</div>
+                                    {% if user.position %}
+                                        <div class="user-position">{{ user.position }}</div>
+                                    {% endif %}
+                                    {% if user.department %}
+                                        <div class="user-department">{{ user.department }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="user-dropdown-body">
+                                <a href="{% url 'profile' %}" class="user-menu-item">
+                                    <span class="user-menu-icon">👤</span>
+                                    <span class="user-menu-text">Личный кабинет</span>
+                                </a>
+                                {% if user.is_admin %}
+                                <a href="{% url 'admin_panel' %}" class="user-menu-item">
+                                    <span class="user-menu-icon">👑</span>
+                                    <span class="user-menu-text">Админ-панель</span>
+                                </a>
+                                {% endif %}
+                                {% if user.is_teacher %}
+                                <a href="{% url 'teacher_panel' %}" class="user-menu-item">
+                                    <span class="user-menu-icon">👨‍🏫</span>
+                                    <span class="user-menu-text">Панель преподавателя</span>
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'my_courses' %}" class="user-menu-item">
+                                    <span class="user-menu-icon">📚</span>
+                                    <span class="user-menu-text">Мои курсы</span>
+                                </a>
+                                <a href="#" class="user-menu-item">
+                                    <span class="user-menu-icon">✅</span>
+                                    <span class="user-menu-text">Задачи</span>
+                                </a>
+                                <button type="button" class="user-menu-item theme-toggle-btn" id="theme-toggle"
+                                    aria-label="Переключить тему" aria-pressed="false">
+                                    <span class="user-menu-icon">🎨</span>
+                                    <span class="theme-toggle-content">
+                                        <span class="theme-toggle-title">Тема оформления</span>
+                                        <span class="theme-toggle-status" id="theme-toggle-text">Тёмная</span>
+                                    </span>
+                                    <span class="theme-switch" aria-hidden="true">
+                                        <span class="theme-switch-track"></span>
+                                        <span class="theme-switch-thumb"></span>
+                                    </span>
+                                </button>
+                                <div class="user-dropdown-divider"></div>
+                                <form action="{% url 'logout' %}" method="post" class="logout-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="user-menu-item logout">
+                                        <span class="user-menu-icon">🚪</span>
+                                        <span class="user-menu-text">Выйти</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="user-button">Войти в личный кабинет</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ===== ВЫДВИЖНАЯ ПАНЕЛЬ ДЛЯ ОБУЧЕНИЯ (БЕЗ ИЗМЕНЕНИЙ) ===== -->
+        <div class="expanded-panel education-panel">
+            <div class="expanded-content">
+                <div class="expanded-column">
+                    <a href="{% url 'courses' %}" class="expanded-item">
+                        <div class="icon">📚</div>
+                        <div class="text-content">
+                            <div class="text">Все курсы</div>
+                            <div class="lessons-count">{{ all_courses_count }} курсов</div>
+                        </div>
+                    </a>
+                    {% for course in courses_col1 %}
+                    <a href="{% if user.is_authenticated and user.is_student %}{% url 'study_course' course.pk %}{% else %}{% url 'courses' %}{% endif %}" class="expanded-item">
+                        <div class="icon">{{ course.icon.icon|default:"📚" }}</div>
+                        <div class="text-content">
+                            <div class="text">{{ course.title|truncatechars:20 }}</div>
+                            <div class="lessons-count">{{ course.lessons.count }} уроков</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <div class="expanded-column">
+                    {% for course in courses_col2 %}
+                    <a href="{% if user.is_authenticated and user.is_student %}{% url 'study_course' course.pk %}{% else %}{% url 'courses' %}{% endif %}" class="expanded-item">
+                        <div class="icon">{{ course.icon.icon|default:"📚" }}</div>
+                        <div class="text-content">
+                            <div class="text">{{ course.title|truncatechars:20 }}</div>
+                            <div class="lessons-count">{{ course.lessons.count }} уроков</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <div class="expanded-column">
+                    {% for course in courses_col3 %}
+                    <a href="{% if user.is_authenticated and user.is_student %}{% url 'study_course' course.pk %}{% else %}{% url 'courses' %}{% endif %}" class="expanded-item">
+                        <div class="icon">{{ course.icon.icon|default:"📚" }}</div>
+                        <div class="text-content">
+                            <div class="text">{{ course.title|truncatechars:20 }}</div>
+                            <div class="lessons-count">{{ course.lessons.count }} уроков</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== ВЫДВИЖНАЯ ПАНЕЛЬ ДЛЯ БАЗЫ ЗНАНИЙ (БЕЗ ИЗМЕНЕНИЙ) ===== -->
+        <div class="expanded-panel knowledge-panel">
+            <div class="expanded-content">
+                <div class="expanded-column">
+                    <a href="{% url 'knowledge_list' %}" class="expanded-item">
+                        <div class="icon">📚</div>
+                        <div class="text-content">
+                            <div class="text">Все материалы</div>
+                            <div class="lessons-count">{{ total_knowledge_count }} материалов</div>
+                        </div>
+                    </a>
+                    {% for category in categories_col1 %}
+                    <a href="{% url 'knowledge_list' %}?category={{ category.id }}" class="expanded-item">
+                        <div class="icon">{{ category.icon|default:"📁" }}</div>
+                        <div class="text-content">
+                            <div class="text">{{ category.name }}</div>
+                            <div class="lessons-count">{{ category.knowledge_items.count }} материалов</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <div class="expanded-column">
+                    {% for category in categories_col2 %}
+                    <a href="{% url 'knowledge_list' %}?category={{ category.id }}" class="expanded-item">
+                        <div class="icon">{{ category.icon|default:"📁" }}</div>
+                        <div class="text-content">
+                            <div class="text">{{ category.name }}</div>
+                            <div class="lessons-count">{{ category.knowledge_items.count }} материалов</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                <div class="expanded-column">
+                    {% for category in categories_col3 %}
+                    <a href="{% url 'knowledge_list' %}?category={{ category.id }}" class="expanded-item">
+                        <div class="icon">{{ category.icon|default:"📁" }}</div>
+                        <div class="text-content">
+                            <div class="text">{{ category.name }}</div>
+                            <div class="lessons-count">{{ category.knowledge_items.count }} материалов</div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                    <a href="{% url 'news_list' %}" class="expanded-item">
+                        <div class="icon">📢</div>
+                        <div class="text-content">
+                            <div class="text">Новости и обновления</div>
+                            <div class="lessons-count">Читать новости</div>
+                        </div>
+                    </a>
+                    <a href="{% url 'faq' %}" class="expanded-item">
+                        <div class="icon">❓</div>
+                        <div class="text-content">
+                            <div class="text">FAQ</div>
+                            <div class="lessons-count">Популярные вопросы</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>

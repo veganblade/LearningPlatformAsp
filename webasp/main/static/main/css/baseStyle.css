@@ -1,0 +1,333 @@
+/*------------------------------------ BASE STYLES -----------------------------------------------*/
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ==================== ТЕМА: ПЕРЕМЕННЫЕ ==================== */
+:root {
+    --site-max-width: 1200px;
+    --site-inline-padding: 30px;
+
+    /* НОВЫЕ ЦВЕТА ТЁМНОЙ ТЕМЫ (как в teacher_panel) */
+    --bg-body: #1a1a20;
+    --text-main: #ffffff;
+    --text-muted: #aaaaaa;
+
+    --bg-navbar: #23232a;
+    --bg-surface: #23232a;
+    --bg-surface-alt: #2a2a32;
+
+    --border-soft: #33333d;
+    --border-light: #e9ecef;
+
+    /* Акцентный цвет */
+    --brand-dark: #5a6fd8;
+    --brand: #667eea;
+    --brand-light: #8795e8;
+    --brand-soft: #CCD1F0;
+    --brand-soft-surface: #EEF0FB;
+
+    --brand-dark-rgb: 90, 111, 216;
+    --brand-rgb: 102, 126, 234;
+    --brand-light-rgb: 135, 149, 232;
+
+    --accent: var(--brand);
+    --accent-hover: var(--brand-dark);
+    --accent-hover-dark: var(--brand-dark);
+
+    --black-rgb: 0, 0, 0;
+    --white-rgb: 255, 255, 255;
+
+    --text-on-accent: #ffffff;
+    --text-on-accent-soft: rgba(255, 255, 255, 0.92);
+    --text-on-accent-muted: rgba(255, 255, 255, 0.80);
+    --border-on-accent-soft: rgba(255, 255, 255, 0.30);
+
+    /* ==================== ЭФФЕКТЫ ==================== */
+    --gradient-brand: linear-gradient(135deg, var(--brand-light) 0%, var(--brand-dark) 100%);
+    --gradient-brand-hover: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%);
+
+    --surface-brand-hover: rgba(var(--brand-rgb), 0.12);
+    --surface-brand-active: rgba(var(--brand-rgb), 0.16);
+    --focus-ring-brand: rgba(var(--brand-rgb), 0.20);
+
+    --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-strong: 0 20px 60px rgba(0, 0, 0, 0.3);
+
+    --panel-radius: 20px;
+    --panel-padding: 20px;
+    --panel-border: 1px solid var(--border-soft);
+    --panel-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+
+    --subpanel-radius: 12px;
+    --subpanel-padding: 15px 15px;
+    --subpanel-border: 1px solid var(--border-soft);
+    --subpanel-hover-shadow: var(--shadow-soft);
+
+    --gradient-surface: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+    --gradient-surface-static: linear-gradient(145deg, var(--bg-surface), var(--bg-surface));
+
+    --theme-switch-track-dark: linear-gradient(135deg, #202330, #11141d);
+    --theme-switch-track-light: linear-gradient(135deg, #dbeafe, #fde68a);
+
+    --danger: #dc3545;
+    --danger-hover: #c82333;
+    --danger-soft: rgba(220, 53, 69, 0.10);
+
+    --success: #28a745;
+    --success-accent: #20c997;
+
+    --font-family-base: "Montserrat", sans-serif;
+    --font-family-heading: "Oswald", sans-serif;
+
+    --heading-oswald-lg: 2.5rem;
+    --heading-oswald-md: 1.5625rem;
+
+    --letter-spacing-heading: normal;
+
+    --font-size-hero: 2.25rem;
+    --font-size-section: 1.875rem;
+    --font-size-card: 1.25rem;
+    --font-size-body: 1rem;
+    --font-size-meta: 0.875rem;
+    --font-size-tiny: 0.8125rem;
+
+    --font-size-nav: 1rem;
+
+    --font-weight-regular: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --line-height-tight: 1.2;
+    --line-height-heading: 1.25;
+    --line-height-body: 1.5;
+    --line-height-meta: 1.35;
+}
+
+/* Светлая тема */
+html[data-theme="light"] {
+    --bg-body: #f6f8fc;
+    --text-main: #1f2430;
+    --text-muted: #5f6b7a;
+
+    --bg-navbar: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-surface-alt: #eef2f8;
+
+    --border-soft: #d9dfeb;
+    --border-light: #d9dfeb;
+
+    --accent: #2f2fa2;
+    --accent-hover: #3f51c7;
+    --accent-hover-dark: #2d3fae;
+
+    --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.06);
+    --shadow-strong: 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+body {
+    font-family: var(--font-family-base);
+    background: var(--bg-body);
+    color: var(--text-main);
+    line-height: var(--line-height-body);
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+.font-heading-lg,
+.font-heading-md {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-heading);
+    letter-spacing: var(--letter-spacing-heading);
+}
+
+.font-heading-lg {
+    font-size: var(--heading-oswald-lg);
+}
+
+.font-heading-md {
+    font-size: var(--heading-oswald-md);
+}
+
+/* ------------------------ ОБЩИЙ КОНТЕЙНЕР САЙТА ------------------------------ */
+.container,
+.nav-container,
+.layout .content-section {
+    width: 100%;
+    max-width: var(--site-max-width);
+    margin: 0 auto;
+    padding-left: var(--site-inline-padding);
+    padding-right: var(--site-inline-padding);
+    box-sizing: border-box;
+}
+
+/* ОСНОВНОЙ КОНТЕНТ */
+.main-content {
+    padding: 40px 0;
+    min-height: calc(100vh - 70px);
+    transition: filter 0.5s ease;
+}
+
+.content-block {
+    margin-top: 30px;
+    padding: 20px;
+    background: var(--bg-surface);
+    border-radius: 10px;
+    transition: transform 0.5s ease;
+}
+
+.content-block h2 {
+    margin-bottom: 15px;
+    color: var(--text-main);
+}
+
+.content-block p {
+    margin-bottom: 10px;
+    line-height: 1.6;
+    color: var(--text-muted);
+}
+
+/* ==================== ОБЩИЕ UI-КОМПОНЕНТЫ: ПАНЕЛИ ==================== */
+.app-panel {
+    background: var(--bg-surface);
+    border: var(--panel-border);
+    border-radius: var(--panel-radius);
+    padding: var(--panel-padding);
+    box-shadow: var(--panel-shadow);
+    width: 100%;
+}
+
+.app-subpanel {
+    background: var(--bg-surface-alt);
+    border: var(--subpanel-border);
+    border-radius: var(--subpanel-radius);
+    padding: var(--subpanel-padding);
+}
+
+.app-subpanel--hover {
+    transition: all 0.3s ease;
+}
+
+.app-subpanel--hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--subpanel-hover-shadow);
+}
+
+/*------------------ModalWindowExitApplication-----------------------------*/
+.logout-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.logout-modal.active {
+    display: flex;
+    opacity: 1;
+}
+
+.logout-modal-content {
+    background: var(--bg-surface);
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    padding: 30px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border-soft);
+    transform: translateY(-20px);
+    transition: transform 0.3s ease;
+}
+
+.logout-modal.active .logout-modal-content {
+    transform: translateY(0);
+}
+
+.logout-modal-header {
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.logout-modal-title {
+    color: var(--text-main);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.logout-modal-body {
+    text-align: center;
+}
+
+.logout-modal-text {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-bottom: 30px;
+    line-height: 1.5;
+    font-family: 'Montserrat', sans-serif;
+}
+
+.logout-modal-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.logout-modal-btn {
+    padding: 12px 30px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    font-family: 'Montserrat', sans-serif;
+    min-width: 120px;
+}
+
+.logout-modal-btn-cancel {
+    background: var(--bg-surface-alt);
+    color: var(--text-main);
+}
+
+.logout-modal-btn-cancel:hover {
+    background: var(--accent);
+    transform: translateY(-2px);
+}
+
+.logout-modal-btn-confirm {
+    background: var(--danger);
+    color: white;
+}
+
+.logout-modal-btn-confirm:hover {
+    background: var(--danger-hover);
+    transform: translateY(-2px);
+}
+
+.teams-btn,
+a.teams-btn {
+    text-decoration: none !important;
+}
+
+.teams-btn:hover,
+a.teams-btn:hover {
+    text-decoration: none !important;
+}

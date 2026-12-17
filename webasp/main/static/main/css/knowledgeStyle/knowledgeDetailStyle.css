@@ -1,0 +1,560 @@
+/* ===== knowledgeDetailStyle.css – Детальная страница материала ===== */
+.layout.knowledge-detail-page {
+    padding: 0 0 30px;
+    min-height: calc(100vh - 70px);
+    background-color: var(--bg-body);
+    color: var(--text-main);
+}
+
+.layout.knowledge-detail-page .content-area {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 20px 30px 0 30px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.layout.knowledge-detail-page .detail-container {
+    width: 100%;
+}
+
+/* ===== Хлебные крошки ===== */
+.layout.knowledge-detail-page .breadcrumb {
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+.layout.knowledge-detail-page .breadcrumb a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.layout.knowledge-detail-page .breadcrumb a:hover {
+    color: var(--accent-hover-dark);
+    text-decoration: underline;
+}
+
+/* ===== СЕТКА (2 колонки) ===== */
+.layout.knowledge-detail-page .course-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 20px;
+    align-items: start;
+}
+
+.layout.knowledge-detail-page .course-grid__main,
+.layout.knowledge-detail-page .course-grid__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+/* ===== Карточка материала ===== */
+.layout.knowledge-detail-page .detail-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: var(--panel-shadow);
+    margin-bottom: 0;
+}
+
+/* ===== Заголовок ===== */
+.layout.knowledge-detail-page .detail-header {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.layout.knowledge-detail-page .detail-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.4rem;
+    flex-shrink: 0;
+}
+
+.layout.knowledge-detail-page .detail-title-group {
+    flex: 1;
+    min-width: 0;
+}
+
+.layout.knowledge-detail-page .detail-title-group h1 {
+    font-family: var(--font-family-heading);
+    font-size: 2rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin: 0 0 12px 0;
+    line-height: 1.2;
+}
+
+.layout.knowledge-detail-page .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.layout.knowledge-detail-page .file-type-badge,
+.layout.knowledge-detail-page .category-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-soft);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: var(--font-weight-semibold);
+}
+
+.layout.knowledge-detail-page .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.layout.knowledge-detail-page .badge.public {
+    background: rgba(40, 167, 69, 0.16);
+    color: #2fbf71;
+}
+
+.layout.knowledge-detail-page .badge.private {
+    background: rgba(170, 170, 170, 0.14);
+    color: var(--text-muted);
+}
+
+/* ===== Описание ===== */
+.layout.knowledge-detail-page .detail-description {
+    margin-bottom: 24px;
+}
+
+.layout.knowledge-detail-page .detail-description h3 {
+    font-family: var(--font-family-heading);
+    font-size: 1.25rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin: 0 0 12px 0;
+}
+
+.layout.knowledge-detail-page .detail-description p {
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+/* ===== Использование ===== */
+.layout.knowledge-detail-page .detail-usage {
+    margin-bottom: 24px;
+}
+
+.layout.knowledge-detail-page .detail-usage h3 {
+    font-family: var(--font-family-heading);
+    font-size: 1.25rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin: 0 0 12px 0;
+}
+
+.layout.knowledge-detail-page .usage-section {
+    margin-bottom: 12px;
+}
+
+.layout.knowledge-detail-page .usage-section h4 {
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-muted);
+    margin: 0 0 6px 0;
+    font-size: 0.95rem;
+}
+
+.layout.knowledge-detail-page .usage-section ul {
+    margin: 0;
+    padding-left: 20px;
+    list-style: none;
+}
+
+.layout.knowledge-detail-page .usage-section ul li {
+    margin-bottom: 4px;
+}
+
+.layout.knowledge-detail-page .usage-section ul li a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.layout.knowledge-detail-page .usage-section ul li a:hover {
+    color: var(--accent-hover-dark);
+    text-decoration: underline;
+}
+
+/* ===== Действия ===== */
+.layout.knowledge-detail-page .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-soft);
+}
+
+.layout.knowledge-detail-page .btn {
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: var(--font-weight-semibold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.layout.knowledge-detail-page .btn:hover {
+    transform: translateY(-2px);
+}
+
+.layout.knowledge-detail-page .btn-primary {
+    background: var(--gradient-brand);
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(var(--brand-dark-rgb), 0.25);
+}
+
+.layout.knowledge-detail-page .btn-primary:hover {
+    background: var(--gradient-brand-hover);
+    box-shadow: 0 8px 22px rgba(var(--brand-dark-rgb), 0.32);
+}
+
+.layout.knowledge-detail-page .btn-secondary {
+    background: linear-gradient(145deg, var(--bg-surface-alt), var(--bg-surface));
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+}
+
+.layout.knowledge-detail-page .btn-secondary:hover {
+    border-color: var(--accent);
+    background: var(--surface-brand-hover);
+}
+
+.layout.knowledge-detail-page .btn-danger {
+    background: linear-gradient(135deg, #e35d6a, var(--danger));
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(255, 107, 107, 0.20);
+}
+
+.layout.knowledge-detail-page .btn-danger:hover {
+    box-shadow: 0 8px 22px rgba(255, 107, 107, 0.28);
+}
+
+.layout.knowledge-detail-page .btn-lg {
+    min-height: 52px;
+    padding: 14px 28px;
+    font-size: 1.05rem;
+}
+
+/* ===== БОКОВАЯ ПАНЕЛЬ ===== */
+.layout.knowledge-detail-page .sidebar-card {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--panel-shadow);
+}
+
+.layout.knowledge-detail-page .section-head {
+    margin-bottom: 18px;
+}
+
+.layout.knowledge-detail-page .box-title {
+    margin: 0;
+    color: var(--text-main);
+    font-family: var(--font-family-heading);
+    font-weight: 500;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-heading);
+    line-height: var(--line-height-heading);
+}
+
+.layout.knowledge-detail-page .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.layout.knowledge-detail-page .info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.layout.knowledge-detail-page .info-label {
+    color: var(--text-muted);
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-meta);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.layout.knowledge-detail-page .info-value {
+    color: var(--text-main);
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-body);
+    word-break: break-word;
+}
+
+.layout.knowledge-detail-page .info-value a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.layout.knowledge-detail-page .info-value a:hover {
+    color: var(--accent-hover-dark);
+    text-decoration: underline;
+}
+
+/* ===== Теги в боковой панели ===== */
+.layout.knowledge-detail-page .tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.layout.knowledge-detail-page .tag {
+    background: rgba(var(--brand-rgb), 0.15);
+    border: 1px solid rgba(var(--brand-rgb), 0.30);
+    color: var(--text-main);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: var(--font-size-meta);
+    font-weight: var(--font-weight-medium);
+    transition: all 0.25s ease;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+.layout.knowledge-detail-page .tag:hover {
+    background: rgba(var(--brand-rgb), 0.25);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+/* ===== Адаптивность ===== */
+@media (max-width: 992px) {
+    .layout.knowledge-detail-page .course-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .layout.knowledge-detail-page .course-grid__sidebar {
+        order: 2;
+    }
+}
+
+@media (max-width: 768px) {
+    .layout.knowledge-detail-page .detail-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .layout.knowledge-detail-page .detail-title-group h1 {
+        font-size: 1.6rem;
+    }
+
+    .layout.knowledge-detail-page .detail-meta {
+        justify-content: center;
+    }
+
+    .layout.knowledge-detail-page .detail-actions {
+        flex-direction: column;
+    }
+
+    .layout.knowledge-detail-page .detail-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .layout.knowledge-detail-page .sidebar-card {
+        padding: 18px;
+    }
+}
+
+/* ===== ВСТРОЕННЫЙ ПРОСМОТР ФАЙЛА ===== */
+.layout.knowledge-detail-page .detail-file-preview {
+    margin-bottom: 24px;
+}
+
+.layout.knowledge-detail-page .detail-file-preview h3 {
+    font-family: var(--font-family-heading);
+    font-size: 1.25rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    color: var(--text-main);
+    margin: 0 0 12px 0;
+}
+
+.layout.knowledge-detail-page .file-preview-container {
+    background: var(--bg-surface-alt);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 20px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+}
+
+.layout.knowledge-detail-page .preview-image {
+    max-width: 100%;
+    max-height: 600px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.layout.knowledge-detail-page .preview-embed {
+    width: 100%;
+    height: 600px;
+    border: none;
+    border-radius: 8px;
+}
+
+.layout.knowledge-detail-page .preview-video {
+    max-width: 100%;
+    max-height: 600px;
+    border-radius: 8px;
+}
+
+.layout.knowledge-detail-page .preview-placeholder {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+
+.layout.knowledge-detail-page .preview-placeholder p {
+    margin-bottom: 16px;
+}
+
+@media (max-width: 768px) {
+    .layout.knowledge-detail-page .preview-embed {
+        height: 400px;
+    }
+    .layout.knowledge-detail-page .preview-image,
+    .layout.knowledge-detail-page .preview-video {
+        max-height: 400px;
+    }
+}
+
+/* ===== ВСТРОЕННЫЙ ПРОСМОТР PDF ===== */
+.layout.knowledge-detail-page .preview-pdf {
+    width: 100%;
+    height: 600px;
+    border: none;
+    border-radius: 8px;
+    display: block;
+}
+
+.layout.knowledge-detail-page .pdf-fallback {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+}
+
+.layout.knowledge-detail-page .pdf-fallback .btn {
+    margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+    .layout.knowledge-detail-page .preview-pdf {
+        height: 400px;
+    }
+}
+
+/* ===== КНОПКИ ДЕЙСТВИЙ (единый стиль с фоном) ===== */
+.course-card__actions .course-btn,
+.detail-actions .course-btn {
+    background: var(--bg-surface-alt);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+    box-shadow: none;
+    min-height: 34px;
+    padding: 0 12px;
+    font-size: 0.9rem;
+    border-radius: 10px;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.course-card__actions .course-btn:hover,
+.detail-actions .course-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* Кнопка скачивания (📥) – синий оттенок при наведении */
+.course-card__actions .course-btn--download:hover,
+.detail-actions .course-btn--download:hover {
+    background: rgba(var(--brand-rgb), 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Кнопка редактирования (✏️) – тёплый оттенок */
+.course-card__actions .course-btn--edit:hover,
+.detail-actions .course-btn--edit:hover {
+    background: rgba(255, 165, 0, 0.2);
+    border-color: #f0a030;
+    color: #d4880f;
+}
+
+/* Кнопка удаления (🗑️) – красный оттенок */
+.course-card__actions .course-btn--delete:hover,
+.detail-actions .course-btn--delete:hover {
+    background: rgba(255, 60, 0, 0.15);
+    border-color: var(--danger);
+    color: #d41c0f;
+}
+
+/* Кнопка "Подробнее" остаётся стандартной (со стилем secondary) */
+.course-btn--secondary {
+    background: var(--bg-surface-alt);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+}
+.course-btn--secondary:hover {
+    border-color: var(--accent);
+    background: var(--surface-brand-hover);
+}
